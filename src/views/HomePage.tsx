@@ -171,7 +171,10 @@ export default function HomePage() {
           </span>
         </h1>
         <div className={styles.details}>
-          <p className={styles.role}>Software Engineer · California</p>
+          <p className={styles.role}>
+            Software Engineer
+            <span className={styles.place}>California</span>
+          </p>
           <p className={styles.description}>
             <span className={styles.srOnly}>{DESCRIPTION}</span>
             <span aria-hidden="true">
@@ -194,7 +197,7 @@ export default function HomePage() {
       </figure>
       <a href="#education" className={styles.scrollHint} aria-label="Scroll to education and experience">
         <span>Scroll</span>
-        <svg viewBox="0 0 16 24" width="16" height="24" aria-hidden="true">
+        <svg viewBox="0 0 16 24" width="11" height="16" aria-hidden="true">
           <path d="M8 2v19M2 15l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </a>
