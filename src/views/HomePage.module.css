@@ -1,11 +1,11 @@
 .hero {
-  --hero-ground: #111715;
+  --hero-ground: #e8ebf0;
   /* What the translucent glow composites over. Changing it shifts the glow's
      colours, so it stays put and only the bottom fade lands on --hero-ground. */
-  --hero-glow-ground: #17161f;
-  --hero-ink: #f2efe7;
-  --hero-secondary: #b9b7b0;
-  --hero-cursor: #7cce99;
+  --hero-glow-ground: #e8ebf0;
+  --hero-ink: #0e0e0e;
+  --hero-secondary: #555555;
+  --hero-cursor: #c8102e;
   --hero-reveal-duration: 1400ms;
   --hero-move-duration: 900ms;
   --hero-reveal-ease: cubic-bezier(0.65, 0, 0.35, 1);
@@ -19,17 +19,50 @@
   padding: max(3rem, env(safe-area-inset-top))
     max(clamp(1.5rem, 6.5vw, 7rem), env(safe-area-inset-right))
     max(3rem, env(safe-area-inset-bottom))
-    max(clamp(1.5rem, 6.5vw, 7rem), env(safe-area-inset-left));
+    max(clamp(3rem, 8vw, 7.5rem), env(safe-area-inset-left));
   background: var(--hero-ground);
   color: var(--hero-ink);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 .content {
   position: relative;
   z-index: 1;
-  width: 100%;
+  width: min(100%, 40rem);
   min-width: 0;
+}
+
+/*
+  The portrait bleeds off the right edge. A left fade and a slightly tight crop
+  keep the colonnade in frame without turning it into a headshot or a card.
+*/
+.portrait {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  width: min(52vw, 44rem);
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 16%, #000 100%),
+    linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 16%, #000 100%),
+    linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The file is already the crop, so the browser only ever scales it down. */
+  object-fit: cover;
+  object-position: center center;
 }
 
 /*
@@ -80,34 +113,34 @@
   width: fit-content;
   max-width: 100%;
   margin: 0;
-  font-family: var(--font-dm-sans), sans-serif;
-  font-size: clamp(5rem, 13.4vw, 14rem);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.055em;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(3.35rem, 6.1vw, 6.5rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
 }
 
 .details {
-  margin-top: clamp(2rem, 3.5vw, 3.5rem);
+  margin-top: clamp(1.5rem, 2.6vw, 2.25rem);
 }
 
 .role {
   margin: 0;
-  color: var(--hero-secondary);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    'Liberation Mono', monospace;
-  font-size: clamp(1.0625rem, 1.45vw, 1.375rem);
-  font-weight: 400;
-  line-height: 1.75;
-  letter-spacing: 0.015em;
+  color: var(--hero-ink);
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: clamp(1.65rem, 2.7vw, 2.5rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 .description {
-  max-width: 44rem;
-  margin: 1rem 0 0;
-  font-size: clamp(1.25rem, 2vw, 1.875rem);
-  font-weight: 400;
-  line-height: 1.6;
+  max-width: 28rem;
+  margin: 0.7rem 0 0;
+  color: #3c4148;
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  font-weight: 450;
+  line-height: 1.45;
   text-wrap: pretty;
 }
 
@@ -152,12 +185,12 @@
   bottom: max(1.75rem, env(safe-area-inset-bottom));
   left: 50%;
   z-index: 1;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.375rem;
   padding: 0.5rem 0.75rem;
-  transform: translateX(-50%);
   color: var(--hero-secondary);
   font-size: 0.8125rem;
   letter-spacing: 0.02em;
@@ -186,14 +219,14 @@
   display: block;
 }
 
-/* Past the backdrop's reach (or where it can't show), overscroll stays graphite. */
+/* Past the backdrop's reach (or where it can't show), overscroll stays the ground. */
 :global(html):has(.hero),
 :global(body):has(.hero) {
-  background: #111715;
+  background: #e8ebf0;
 }
 
 .word {
-  display: inline-block;
+  display: block;
   transform-origin: top left;
 }
 
@@ -225,7 +258,8 @@
   }
 
   /* The arrow waits with the role and description, then fades in alongside them. */
-  .hero[data-phase='loading'] .scrollHint {
+  .hero[data-phase='loading'] .scrollHint,
+  .hero[data-phase='loading'] .portrait {
     visibility: hidden;
   }
 
@@ -236,6 +270,10 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  .hero[data-phase='loading'] .word {
+    display: inline-block;
   }
 
   .hero[data-phase='loading'] .nameText {
@@ -263,6 +301,10 @@
     animation: hint-in 240ms ease-out var(--hero-move-duration) backwards;
   }
 
+  .hero[data-phase='revealing'] .portrait {
+    animation: portrait-in 700ms ease-out var(--hero-move-duration) both;
+  }
+
   /* A few blinks once typing finishes, then a steady caret. */
   .hero[data-phase='complete'] .caret::after {
     animation: blink-caret 1s steps(1, end) 4;
@@ -276,6 +318,11 @@
 @keyframes hint-in {
   from { opacity: 0; }
   to { opacity: 0.55; }
+}
+
+@keyframes portrait-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes reveal-detail {
@@ -298,5 +345,46 @@
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (max-width: 600px) {
   .hero[data-phase='loading'] .name {
     width: min-content;
+  }
+}
+
+@media (max-width: 900px) {
+  .content {
+    width: min(100%, 46%);
+  }
+
+  .portrait {
+    width: 56vw;
+  }
+}
+
+/* On a phone the right-hand crop collides with the name, so the portrait
+   drops to a wide band under the text and fades in from the top. */
+@media (max-width: 640px) {
+  .hero {
+    align-items: flex-start;
+    padding-left: max(1.25rem, env(safe-area-inset-left));
+  }
+
+  .content {
+    width: 100%;
+    margin-top: 4vh;
+  }
+
+  .name {
+    font-size: clamp(3.5rem, 16vw, 4.75rem);
+  }
+
+  .portrait {
+    top: 46%;
+    width: 100%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 92%, transparent 100%);
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+  }
+
+  .scrollHint {
+    bottom: calc(54% + 0.5rem);
   }
 }

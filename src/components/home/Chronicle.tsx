@@ -358,7 +358,7 @@ export default function Chronicle() {
             <a href={RESUME_PDF_PATH} target="_blank" rel="noopener noreferrer">Résumé ↗</a>
           </li>
         </ul>
-        <p className={styles.signoff}>Darren Tang · Fremont · {new Date().getFullYear()}</p>
+        <p className={styles.signoff}>Darren Tang · California · {new Date().getFullYear()}</p>
       </footer>
     </div>
   );

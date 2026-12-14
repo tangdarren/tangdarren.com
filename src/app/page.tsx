@@ -11,8 +11,8 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#111715',
-  colorScheme: 'dark',
+  themeColor: '#E8EBF0',
+  colorScheme: 'light',
 };
 
 export default function Page() {

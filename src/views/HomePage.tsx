@@ -9,7 +9,7 @@ import styles from './HomePage.module.css';
 
 type IntroPhase = 'loading' | 'revealing' | 'complete';
 
-const DESCRIPTION = 'I build software and AI tools for real workflows.';
+const DESCRIPTION = 'I build AI tools for real workflows.';
 /** When the cursor starts typing the description, after the name lands. */
 const TYPE_START_MS = 1150;
 const TYPE_CHAR_MS = 24;
@@ -152,7 +152,16 @@ export default function HomePage() {
         <span className={styles.loadingStatus} role="status" aria-label="Loading portfolio">Loading portfolio</span>
       )}
       {/* bleedTop must match .backdrop's negative top. */}
-      <Grainient className={styles.backdrop} bleedTop={0.5} />
+      <Grainient
+        className={styles.backdrop}
+        bleedTop={0.5}
+        color1="#f4f6f8"
+        color2="#d5dce6"
+        color3="#e8ebf0"
+        contrast={1.05}
+        saturation={0.7}
+        grainAmount={0.04}
+      />
       <span className={styles.overscrollFix} aria-hidden="true" />
       <div className={styles.content}>
         <h1 id="hero-name" className={styles.name}>
@@ -162,7 +171,7 @@ export default function HomePage() {
           </span>
         </h1>
         <div className={styles.details}>
-          <p className={styles.role}>Software Engineer · Fremont</p>
+          <p className={styles.role}>Software Engineer · California</p>
           <p className={styles.description}>
             <span className={styles.srOnly}>{DESCRIPTION}</span>
             <span aria-hidden="true">
@@ -173,6 +182,16 @@ export default function HomePage() {
           </p>
         </div>
       </div>
+      <figure className={styles.portrait}>
+        <img
+          src="/hero/darren-colonnade.jpg"
+          alt="Darren Tang standing in a stone colonnade"
+          width={2185}
+          height={2300}
+          fetchPriority="high"
+          decoding="async"
+        />
+      </figure>
       <a href="#education" className={styles.scrollHint} aria-label="Scroll to education and experience">
         <span>Scroll</span>
         <svg viewBox="0 0 16 24" width="16" height="24" aria-hidden="true">

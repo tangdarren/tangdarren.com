@@ -1,22 +1,23 @@
 .root {
-  --ground: #111715;
-  --field: #191f1d;
-  --field-hover: #232927;
-  --ink: #f2efe7;
+  --ground: #e8ebf0;
+  --field: #f7f8fa;
+  --field-hover: #eef1f5;
+  --ink: #0e0e0e;
   /* Entry text: one quiet voice, so the pinned year leads. */
-  --body: #d4d1c9;
-  --secondary: #a9a6a0;
-  --accent: #75c5aa;
-  /* The timeline's drawn line: the hero caret's green, which it grows out of. */
-  --line: #7cce99;
-  /* School and company names: the hero glow's brightest colour. */
-  --place: #00ffb2;
+  --body: #2a2a2a;
+  --secondary: #555555;
+  --accent: #c8102e;
+  /* The timeline's drawn line: the hero caret's red, which it grows out of. */
+  --line: #c8102e;
+  /* School and company names. */
+  --place: #b00d27;
+  --track: rgb(14 14 14 / 0.14);
   --gutter: clamp(1.5rem, 6.5vw, 7rem);
   --section-gap: clamp(7rem, 14vw, 13rem);
 
   background: var(--ground);
   color: var(--ink);
-  color-scheme: dark;
+  color-scheme: light;
   font-family: var(--font-dm-sans), sans-serif;
 }
 
@@ -133,7 +134,7 @@
 .turnDown,
 .turnAcross {
   position: absolute;
-  background: rgb(242 239 231 / 0.12);
+  background: var(--track);
 }
 
 .turnDown {
@@ -282,7 +283,7 @@
 }
 
 .entries::before {
-  background: rgb(242 239 231 / 0.12);
+  background: var(--track);
 }
 
 .entries::after {

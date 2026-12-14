@@ -17,7 +17,7 @@ export default function NotFoundPage() {
         </p>
         <Link
           href="/"
-          className="mt-5 inline-block text-[13px] leading-snug text-[rgb(0,100,250)] transition-opacity hover:opacity-70 sm:text-sm"
+          className="mt-5 inline-block text-[13px] leading-snug text-accent-cyan transition-opacity hover:opacity-70 sm:text-sm"
         >
           ← Let&apos;s go home
         </Link>

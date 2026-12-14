@@ -11,9 +11,9 @@ describe('Homepage intro', () => {
     renderWithProviders(<Layout><HomePage /></Layout>, { initialPath: '/' });
 
     expect(screen.getByRole('heading', { level: 1, name: 'Darren Tang' })).toBeVisible();
-    expect(screen.getByText('Software Engineer · Fremont')).toBeVisible();
+    expect(screen.getByText('Software Engineer · California')).toBeVisible();
     // The visible typed copy is aria-hidden; the readable sentence is one node.
-    expect(screen.getByText('I build software and AI tools for real workflows.', { ignore: '[aria-hidden="true"] *' })).toBeInTheDocument();
+    expect(screen.getByText('I build AI tools for real workflows.', { ignore: '[aria-hidden="true"] *' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Portfolio intro' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Experience' })).toBeInTheDocument();
