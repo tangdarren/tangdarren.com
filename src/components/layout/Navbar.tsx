@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 
-import ThemeToggle from '@/components/theme/ThemeToggle';
 import { NAV_ITEMS, SITE_CONTENT_MAX_CLASS } from '@/data/navigation';
 
 /**
@@ -75,11 +74,10 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-ink-600/90 bg-ink-950">
-      {/* Phones: name, theme, and a menu button. */}
+      {/* Phones: name and a menu button. */}
       <div className="flex h-14 items-center justify-between gap-3 px-[var(--gutter)] lg:hidden">
         {brand}
         <div className="flex shrink-0 items-center gap-2">
-          <ThemeToggle />
           <button
             type="button"
             className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-ink-600 bg-transparent text-mist-200 transition-colors hover:border-ink-500 hover:bg-ink-850 hover:text-mist-50"
@@ -101,14 +99,13 @@ export function SiteHeader() {
         </div>
       )}
 
-      {/* Desktop: name left, section links centred, theme right. */}
+      {/* Desktop: name left, section links centred. */}
       <div className="hidden px-[var(--gutter)] lg:block">
         <div className={`relative mx-auto flex h-14 w-full items-center justify-between ${SITE_CONTENT_MAX_CLASS}`}>
           {brand}
           <nav aria-label="Primary" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
             <NavLinks className="flex items-center gap-8" />
           </nav>
-          <ThemeToggle />
         </div>
       </div>
     </header>

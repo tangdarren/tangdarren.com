@@ -12,43 +12,49 @@
    */
   --page-side-inset: 0px;
 
-  /* Surfaces */
-  --color-ink-950: 255 255 255;
-  --color-ink-900: 255 255 255;
-  --color-ink-850: 241 240 236;
-  --color-ink-800: 235 234 230;
-  --color-ink-700: 226 224 219;
-  --color-ink-600: 216 214 208;
-  --color-ink-500: 201 198 191;
+  /* Shared mint-and-cream surfaces; the hero carries the strongest color. */
+  --surface-cream: #f5f3ee;
+  --surface-paper: #faf9f5;
+  --surface-sage: #d5e9d9;
+  --surface-mint: #91ccb3;
+  --surface-hover: #e3eee3;
+  --surface-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.045' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  --color-ink-950: 245 243 238; /* cream — page */
+  --color-ink-900: 250 249 245; /* paper — cards */
+  --color-ink-850: 237 241 232;
+  --color-ink-800: 227 238 227;
+  --color-ink-700: 213 233 217;
+  --color-ink-600: 184 203 189;
+  --color-ink-500: 148 170 155;
 
   /* Text */
-  --color-mist-50: 11 18 32;
-  --color-mist-100: 23 32 51;
-  --color-mist-200: 41 52 73;
-  --color-mist-300: 82 96 119;
-  --color-mist-400: 107 122 145;
-  --color-mist-500: 148 163 184;
+  --color-mist-50: 14 14 14;
+  --color-mist-100: 26 26 26;
+  --color-mist-200: 42 42 42;
+  --color-mist-300: 85 85 85;
+  --color-mist-400: 110 106 100;
+  --color-mist-500: 140 136 128;
 
-  /* Accents — keep identity across modes */
-  --color-accent-cyan: 37 99 235;
-  --color-accent-blue: 8 145 178;
-  --color-accent-green: 22 163 74;
-  --color-accent-lavender: 124 58 237;
+  /* Accents — red, shared with the home page */
+  --color-accent-cyan: 200 16 46;
+  --color-accent-blue: 176 13 39;
+  --color-accent-green: 22 120 70;
+  --color-accent-lavender: 176 13 39;
 
   /* Brand tints */
-  --color-brand-50: 239 246 255;
-  --color-brand-100: 219 234 254;
-  --color-brand-200: 191 219 254;
-  --color-brand-500: 37 99 235;
-  --color-brand-600: 29 78 216;
-  --color-brand-700: 30 64 175;
+  --color-brand-50: 255 244 246;
+  --color-brand-100: 255 228 232;
+  --color-brand-200: 252 196 204;
+  --color-brand-500: 200 16 46;
+  --color-brand-600: 176 13 39;
+  --color-brand-700: 140 10 32;
 
-  --shadow-panel: 0 1px 2px 0 rgba(15, 23, 42, 0.04),
-    0 8px 24px -12px rgba(15, 23, 42, 0.1);
-  --shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.05),
-    0 12px 32px -16px rgba(37, 99, 235, 0.18);
-  --shadow-glow: 0 0 0 1px rgba(37, 99, 235, 0.25),
-    0 10px 28px -14px rgba(37, 99, 235, 0.35);
+  --shadow-panel: 0 1px 2px 0 rgba(14, 14, 14, 0.04),
+    0 8px 24px -12px rgba(14, 14, 14, 0.1);
+  --shadow-card: 0 1px 2px 0 rgba(14, 14, 14, 0.05),
+    0 12px 32px -16px rgba(200, 16, 46, 0.16);
+  --shadow-glow: 0 0 0 1px rgba(200, 16, 46, 0.28),
+    0 10px 28px -14px rgba(200, 16, 46, 0.28);
 }
 
 [data-mode='dark'] {
@@ -104,6 +110,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  scrollbar-width: none;
 }
 
 body {
@@ -124,7 +131,7 @@ body {
 
 /* Selection */
 ::selection {
-  background: rgba(37, 99, 235, 0.18);
+  background: rgba(200, 16, 46, 0.16);
   color: rgb(var(--color-mist-50));
 }
 
@@ -132,20 +139,11 @@ body {
   background: rgba(59, 130, 246, 0.28);
 }
 
-/* Scrollbar (webkit) */
+/* The hero already has a scroll cue, so the page scrollbar stays hidden. */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-thumb {
-  background: rgb(var(--color-mist-300) / 0.28);
-  border-radius: 8px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--color-mist-300) / 0.44);
-}
-::-webkit-scrollbar-track {
-  background: transparent;
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 @layer components {
@@ -167,7 +165,7 @@ body {
 
   /* Primary CTA — solid medium blue, high contrast */
   .btn-primary {
-    @apply btn border-accent-cyan bg-accent-cyan text-white shadow-[0_1px_2px_rgba(15,23,42,0.08),0_8px_20px_-10px_rgba(37,99,235,0.55)] hover:bg-brand-600 hover:border-brand-600;
+    @apply btn border-accent-cyan bg-accent-cyan text-white shadow-[0_1px_2px_rgba(14,14,14,0.08),0_8px_20px_-10px_rgba(200,16,46,0.45)] hover:bg-brand-600 hover:border-brand-600;
   }
 
   /* Secondary — white pill with tinted border */

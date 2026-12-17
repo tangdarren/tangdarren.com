@@ -7,8 +7,7 @@ export interface NavItem {
 
 /** Header links on case-study and 404 pages, back into the home page. */
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Education', to: '/#education' },
-  { label: 'Experience', to: '/#experience' },
+  { label: 'My Journey', to: '/#experience' },
   { label: 'Projects', to: '/#projects' },
 ];
 

@@ -3,7 +3,7 @@
 // Token names stay stable; [data-mode="dark"] remaps the underlying RGB channels.
 //   ink-*   → surface backgrounds / borders
 //   mist-*  → text (primary → muted)
-//   accent  → primary blue + sparing cyan / green / lavender
+//   accent  → primary red (token name accent.cyan is historical)
 export default {
   darkMode: ['selector', '[data-mode="dark"]'],
   content: ['./src/**/*.{ts,tsx}'],
