@@ -1,11 +1,12 @@
 .root {
   --ground: var(--surface-cream);
   --field: var(--surface-paper);
-  --field-hover: var(--surface-hover);
-  --ink: #0e0e0e;
+  --field-hover: rgb(255 255 255 / 0.62);
+  --paper-dots: radial-gradient(circle at 1px 1px, rgb(72 97 85 / 0.13) 1px, transparent 0);
+  --ink: #363636;
   /* Entry text: one quiet voice, so the pinned year leads. */
-  --body: #2a2a2a;
-  --secondary: #555555;
+  --body: #444444;
+  --secondary: #5e6661;
   --accent: #c8102e;
   /* Timeline line and dots match the orange title bars. */
   --line: #c4842d;
@@ -45,35 +46,32 @@
 
 .sectionHead {
   display: flex;
-  align-items: flex-end;
-  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  flex-direction: column;
+  gap: clamp(0.85rem, 1.5vw, 1.25rem);
 }
 
-.sectionIndex {
+.chapterRule {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+}
+
+.chapterIndex {
   flex-shrink: 0;
-  margin-bottom: calc(clamp(2.5rem, 5.6vw, 5.25rem) * 0.17);
   color: #e06512;
   font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   line-height: 1;
 }
 
-.sectionRule {
-  flex: 1 1 2rem;
-  align-self: flex-end;
-  height: 2.5px;
-  min-width: 2rem;
-  margin-bottom: calc(clamp(2.5rem, 5.6vw, 5.25rem) * 0.17);
-  background: linear-gradient(
-    90deg,
-    #d97724 0%,
-    #486155 34%,
-    rgb(72 97 85 / 0.32) 100%
-  );
-  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+.chapterLine {
+  flex: 1 1 auto;
+  height: 1px;
+  background: rgb(72 97 85 / 0.42);
 }
 
 /* A horizontal photo journal, anchored by one continuous progress line. */
@@ -98,27 +96,32 @@
   flex-direction: column;
   box-sizing: border-box;
   height: 100svh;
-  padding: clamp(3.25rem, 8vh, 5.25rem) 0 clamp(3.5rem, 8vh, 5.5rem);
+  padding: clamp(2.5rem, 6vh, 4.25rem) 0 clamp(3rem, 7vh, 5rem);
   overflow: hidden;
-  background:
+  background-color: var(--ground);
+  background-image:
     var(--surface-grain),
-    radial-gradient(ellipse 80% 45% at 100% 65%, rgb(145 204 179 / 0.24), transparent),
-    var(--ground);
+    var(--paper-dots),
+    linear-gradient(to bottom, var(--ground) 0%, transparent 14%, transparent 80%, var(--ground) 100%),
+    linear-gradient(169deg, transparent 36%, rgb(255 251 242 / 0.55) 50%, transparent 64%),
+    radial-gradient(ellipse 52% 46% at 10% 34%, rgb(252 204 142 / 0.34), transparent 72%),
+    radial-gradient(ellipse 64% 50% at 92% 62%, rgb(154 224 190 / 0.34), transparent 72%);
+  background-size: 180px 180px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
 .journeyHeader {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  flex-direction: column;
+  gap: clamp(0.85rem, 1.5vw, 1.25rem);
   margin: 0 var(--gutter) 1.5rem;
 }
 
-.journeyHeading {
+.journeyHeadingRow {
   display: flex;
-  flex-shrink: 0;
-  align-items: flex-end;
-  gap: clamp(0.65rem, 1.2vw, 1rem);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .journeyTitle {
@@ -134,11 +137,8 @@
   flex-shrink: 0;
   flex-wrap: wrap;
   align-items: center;
-  align-self: flex-start;
   justify-content: flex-end;
   gap: 0.5rem;
-  /* Align the pill's top edge with the flat top of Bowlby One's M (~0.09em cap inset). */
-  margin-top: calc(clamp(2.5rem, 5.6vw, 5.25rem) * 0.09);
 }
 
 .journeyStage {
@@ -509,11 +509,16 @@
 }
 
 .skills {
-  padding: clamp(3rem, 5vw, 5rem) var(--gutter);
-  background:
+  padding: clamp(4.5rem, 8vw, 7rem) var(--gutter) clamp(4rem, 7vw, 6rem);
+  background-color: var(--ground);
+  background-image:
     var(--surface-grain),
-    radial-gradient(ellipse 65% 45% at 0% 55%, rgb(213 233 217 / 0.55), transparent),
-    var(--ground);
+    var(--paper-dots),
+    linear-gradient(to bottom, var(--ground), transparent 14%, transparent 86%, var(--ground)),
+    radial-gradient(ellipse 62% 58% at 8% 42%, rgb(154 224 190 / 0.32), transparent 72%),
+    radial-gradient(ellipse 52% 54% at 94% 64%, rgb(250 198 134 / 0.3), transparent 72%);
+  background-size: 180px 180px, 28px 28px, 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
 }
 
 .skillGroups {
@@ -545,6 +550,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  color: #525654;
   font-size: clamp(1.0625rem, 1.65vw, 1.5rem);
   font-weight: 500;
   line-height: 1.4;
@@ -571,11 +577,17 @@
 /* ── Projects ─────────────────────────────────────────────── */
 
 .projects {
-  padding: 150px var(--gutter) var(--section-gap);
-  background:
+  padding: clamp(4.5rem, 8vw, 7rem) var(--gutter) var(--section-gap);
+  background-color: var(--ground);
+  background-image:
     var(--surface-grain),
-    linear-gradient(to bottom, var(--ground), transparent 25%, transparent 75%, var(--ground)),
-    radial-gradient(ellipse at 85% 45%, var(--surface-sage), var(--field) 75%);
+    var(--paper-dots),
+    linear-gradient(to bottom, var(--ground), transparent 16%, transparent 84%, var(--ground)),
+    linear-gradient(169deg, transparent 32%, rgb(255 251 242 / 0.45) 48%, transparent 64%),
+    radial-gradient(ellipse 66% 58% at 88% 44%, rgb(154 224 190 / 0.42), transparent 72%),
+    radial-gradient(ellipse 54% 50% at 10% 78%, rgb(249 181 96 / 0.3), transparent 72%);
+  background-size: 180px 180px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
 .projectsHead {
@@ -605,6 +617,7 @@
   align-items: center;
   margin-inline: calc(-1 * clamp(0.75rem, 1.5vw, 1.5rem));
   padding: clamp(1.25rem, 2vw, 1.75rem) clamp(0.75rem, 1.5vw, 1.5rem);
+  border-radius: 10px;
   color: inherit;
   text-decoration: none;
   transition: background-color 180ms ease;
@@ -623,10 +636,17 @@
 .projectName {
   position: relative;
   margin: 0;
+  color: #525654;
   font-size: clamp(2rem, 4.4vw, 4.25rem);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.04em;
+  transition: color 180ms ease;
+}
+
+.project:hover .projectName,
+.project:focus-visible .projectName {
+  color: var(--ink);
 }
 
 /* Hovering a project parks the caret after its name. */
@@ -649,6 +669,7 @@
 .projectText {
   margin: 0;
   padding-right: 3rem;
+  color: #626864;
   font-size: clamp(1rem, 1.2vw, 1.1875rem);
   line-height: 1.5;
 }
@@ -656,7 +677,7 @@
 .projectLabel {
   display: block;
   margin-top: 0.25rem;
-  color: var(--secondary);
+  color: #777f7a;
   font-size: 0.9375rem;
 }
 
@@ -684,10 +705,16 @@
 
 .close {
   padding: var(--section-gap) var(--gutter) clamp(2.5rem, 4vw, 3.5rem);
-  background:
+  background-color: var(--ground);
+  background-image:
     var(--surface-grain),
-    linear-gradient(to bottom, var(--ground), transparent 55%),
-    radial-gradient(ellipse at 10% 100%, var(--surface-mint), var(--surface-sage) 55%, var(--ground));
+    var(--paper-dots),
+    linear-gradient(to bottom, var(--ground), transparent 22%),
+    radial-gradient(ellipse 68% 64% at 10% 96%, rgb(154 224 190 / 0.52), rgb(213 233 217 / 0.24) 48%, transparent 74%),
+    radial-gradient(ellipse 62% 58% at 90% 84%, rgb(249 181 96 / 0.42), rgb(243 127 64 / 0.16) 44%, transparent 74%),
+    radial-gradient(ellipse 50% 42% at 50% 42%, rgb(252 238 214 / 0.45), transparent 72%);
+  background-size: 180px 180px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
 .closeHeading {
@@ -856,8 +883,6 @@
     gap: 1rem;
   }
 
-  .journeyHeader { align-items: flex-start; }
-
   .projectsHead {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -874,9 +899,7 @@
 }
 
 @media (max-width: 480px) {
-  .journeyHeader { flex-wrap: wrap; gap: 0.75rem; }
-  .journeyHeader .sectionRule { display: none; }
-  .journeyActions { margin-top: 0; }
+  .journeyHeadingRow { flex-wrap: wrap; gap: 0.75rem; }
   .journeyPin { padding-top: 2.5rem; }
   .journeyHeader { margin-bottom: 1.75rem; }
   .journeyTitle { font-size: clamp(2rem, 9vw, 2.5rem); }
