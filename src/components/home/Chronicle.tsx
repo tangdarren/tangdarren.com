@@ -202,24 +202,26 @@ function JourneyRail({
     >
       <div ref={pinRef} className={styles.journeyPin}>
         <header className={styles.journeyHeader}>
-          <div className={styles.journeyHeading}>
-            <span className={styles.sectionIndex} aria-hidden="true">{indexLabel}</span>
+          <div className={styles.chapterRule} aria-hidden="true">
+            <span className={styles.chapterIndex}>{indexLabel}</span>
+            <span className={styles.chapterLine} />
+          </div>
+          <div className={styles.journeyHeadingRow}>
             <h2 id={`${id}-title`} className={styles.journeyTitle}>
               {title}
             </h2>
-          </div>
-          <span className={styles.sectionRule} aria-hidden="true" />
-          <div className={styles.journeyActions}>
-            <button type="button" className={styles.morePhotos} onClick={onOpenPhotos}>
-              More photos
-            </button>
-            <div className={styles.journeyButtons}>
-              <button ref={previousRef} type="button" aria-label="Previous milestone" onClick={() => moveMilestone(-1)}>
-                <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
+            <div className={styles.journeyActions}>
+              <button type="button" className={styles.morePhotos} onClick={onOpenPhotos}>
+                More photos
               </button>
-              <button ref={nextRef} type="button" aria-label="Next milestone" onClick={() => moveMilestone(1)}>
-                <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
-              </button>
+              <div className={styles.journeyButtons}>
+                <button ref={previousRef} type="button" aria-label="Previous milestone" onClick={() => moveMilestone(-1)}>
+                  <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+                <button ref={nextRef} type="button" aria-label="Next milestone" onClick={() => moveMilestone(1)}>
+                  <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
         </header>
@@ -318,9 +320,11 @@ export default function Chronicle() {
 
       <section id="skills" aria-labelledby="skills-title" className={styles.skills}>
         <div className={styles.sectionHead} data-rise>
-          <span className={styles.sectionIndex} aria-hidden="true">02</span>
+          <div className={styles.chapterRule} aria-hidden="true">
+            <span className={styles.chapterIndex}>02</span>
+            <span className={styles.chapterLine} />
+          </div>
           <h2 id="skills-title" className={styles.heading}>Skills</h2>
-          <span className={styles.sectionRule} aria-hidden="true" />
         </div>
         <div className={styles.skillGroups}>
           {SKILL_GROUPS.map((group) => (
@@ -336,9 +340,11 @@ export default function Chronicle() {
 
       <section id="projects" aria-labelledby="projects-title" className={styles.projects}>
         <div className={styles.sectionHead} data-rise>
-          <span className={styles.sectionIndex} aria-hidden="true">03</span>
+          <div className={styles.chapterRule} aria-hidden="true">
+            <span className={styles.chapterIndex}>03</span>
+            <span className={styles.chapterLine} />
+          </div>
           <h2 id="projects-title" className={styles.heading}>Projects</h2>
-          <span className={styles.sectionRule} aria-hidden="true" />
         </div>
         <ul className={styles.projectList}>
           {HOMEPAGE_PROJECTS.map((project) => (
@@ -365,7 +371,13 @@ export default function Chronicle() {
       </section>
 
       <footer id="contact" aria-labelledby="contact-title" className={styles.close}>
-        <h2 id="contact-title" className={styles.closeHeading} data-rise>Let&apos;s build together.</h2>
+        <div className={styles.sectionHead} data-rise>
+          <div className={styles.chapterRule} aria-hidden="true">
+            <span className={styles.chapterIndex}>04</span>
+            <span className={styles.chapterLine} />
+          </div>
+          <h2 id="contact-title" className={styles.closeHeading}>Let&apos;s build together.</h2>
+        </div>
         <a className={styles.email} href="mailto:tang.darren@gmail.com" data-rise>
           tang.darren@gmail.com
         </a>
