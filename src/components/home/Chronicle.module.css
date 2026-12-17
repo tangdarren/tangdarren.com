@@ -1,14 +1,14 @@
 .root {
-  --ground: #e8ebf0;
-  --field: #f7f8fa;
-  --field-hover: #eef1f5;
+  --ground: var(--surface-cream);
+  --field: var(--surface-paper);
+  --field-hover: var(--surface-hover);
   --ink: #0e0e0e;
   /* Entry text: one quiet voice, so the pinned year leads. */
   --body: #2a2a2a;
   --secondary: #555555;
   --accent: #c8102e;
-  /* The timeline's drawn line: the hero caret's red, which it grows out of. */
-  --line: #c8102e;
+  /* Timeline line and dots match the orange title bars. */
+  --line: #c4842d;
   /* School and company names. */
   --place: #b00d27;
   --track: rgb(14 14 14 / 0.14);
@@ -29,174 +29,411 @@
   letter-spacing: -0.035em;
 }
 
-/* ── Timeline ─────────────────────────────────────────────── */
-
-.timeline {
-  --col-gap: clamp(3rem, 6vw, 6rem);
-  --year-size: clamp(4.75rem, 12vw, 12rem);
-  --place-size: clamp(1.75rem, 3.7vw, 3.75rem);
-  /* This block holds the heading, year and place on one shared left edge,
-     centred in the year column. It's sized for the place names, not the year,
-     so the year can change size without moving that edge or rewrapping them. */
-  --year-block: calc(clamp(6rem, 15vw, 15rem) * 2.26);
-  padding: clamp(5rem, 10vw, 9rem) var(--gutter) 0;
+.heading,
+.journeyTitle {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  width: fit-content;
+  max-width: 100%;
+  color: #363636;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
-/* The heading starts on the year's left edge. */
-.timeline > .heading {
-  padding-left: max(0px, ((100% - var(--col-gap)) / 2 - var(--year-block)) / 2);
+.sectionHead {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
 }
 
-/* Experience sits half a section gap below the line that closes Education. */
-.timeline + .timeline {
-  padding-top: calc(var(--section-gap) / 2);
-  padding-bottom: var(--section-gap);
+.sectionIndex {
+  flex-shrink: 0;
+  margin-bottom: calc(clamp(2.5rem, 5.6vw, 5.25rem) * 0.17);
+  color: #e06512;
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  line-height: 1;
 }
 
-.group {
-  --spine-pad: clamp(2.5rem, 4.5vw, 4.5rem);
+.sectionRule {
+  flex: 1 1 2rem;
+  align-self: flex-end;
+  height: 2.5px;
+  min-width: 2rem;
+  margin-bottom: calc(clamp(2.5rem, 5.6vw, 5.25rem) * 0.17);
+  background: linear-gradient(
+    90deg,
+    #d97724 0%,
+    #486155 34%,
+    rgb(72 97 85 / 0.32) 100%
+  );
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+/* A horizontal photo journal, anchored by one continuous progress line. */
+.journey {
+  --gutter: clamp(1.5rem, 6.5vw, 7rem);
+  --entry-width: clamp(19rem, 24vw, 22.5rem);
+  --entry-gap: clamp(2rem, 3.5vw, 3.5rem);
+  --journey-ink: var(--ink);
+  --journey-muted: var(--secondary);
+  --journey-line: var(--line);
+  --journey-card-border: #486155;
+  position: relative;
+  min-height: 100svh;
+  color: var(--journey-ink);
+  font-family: inherit;
+}
+
+.journeyPin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100svh;
+  padding: clamp(3.25rem, 8vh, 5.25rem) 0 clamp(3.5rem, 8vh, 5.5rem);
+  overflow: hidden;
+  background:
+    var(--surface-grain),
+    radial-gradient(ellipse 80% 45% at 100% 65%, rgb(145 204 179 / 0.24), transparent),
+    var(--ground);
+}
+
+.journeyHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  margin: 0 var(--gutter) 1.5rem;
+}
+
+.journeyHeading {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: clamp(0.65rem, 1.2vw, 1rem);
+}
+
+.journeyTitle {
+  margin: 0;
+  font-size: clamp(2.5rem, 5.6vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.journeyActions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: flex-start;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  /* Align the pill's top edge with the flat top of Bowlby One's M (~0.09em cap inset). */
+  margin-top: calc(clamp(2.5rem, 5.6vw, 5.25rem) * 0.09);
+}
+
+.journeyStage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-block: auto;
+  min-height: 0;
+  overflow-x: auto;
+}
+
+.journey[data-rail-ready='true'] .journeyStage { overflow: hidden; }
+
+.journeyTrack {
+  display: flex;
+  gap: var(--entry-gap);
+  width: max-content;
+  margin: 0;
+  padding: 0 var(--gutter);
+  height: min(30rem, 54svh);
+  list-style: none;
+  will-change: transform;
+}
+
+.stop {
+  position: relative;
+  display: flex;
+  flex: 0 0 var(--entry-width);
+  flex-direction: column;
+  width: var(--entry-width);
+  --axis-y: 50%;
+  --card-clip: polygon(0 4.5%, 100% 0, 97.5% 100%, 0.8% 96%);
+}
+
+.stop[data-cut='1'] {
+  --card-clip: polygon(0.5% 0, 100% 4.5%, 97.5% 96%, 0 100%);
+}
+
+.stop[data-cut='2'] {
+  --card-clip: polygon(0 2%, 98.5% 0, 100% 95.5%, 0.8% 100%);
+}
+
+.stop::after {
+  content: '';
+  position: absolute;
+  left: 0.25rem;
+  top: var(--axis-y);
+  width: calc(100% + var(--entry-gap));
+  height: 1px;
+  background: var(--journey-line);
+}
+
+.stop:last-child::after { width: calc(100% - 0.25rem); }
+
+.stopDot {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--axis-y) - 3px);
+  left: 0;
+  width: 7px;
+  height: 7px;
+  box-sizing: border-box;
+  border: 1px solid var(--journey-line);
+  border-radius: 50%;
+  background: var(--journey-line);
+}
+
+/* Every marker shares the entry's left edge and points toward its copy. */
+.stopStem {
+  position: absolute;
+  z-index: 0;
+  left: 3px;
+  bottom: calc(100% - var(--axis-y));
+  width: 1px;
+  height: 1.35rem;
+  background: var(--journey-line);
+}
+
+.stopBelow .stopStem {
+  top: var(--axis-y);
+  bottom: auto;
+}
+
+.stopAbove {
   display: grid;
-  margin-top: clamp(4rem, 8vw, 7rem);
-  /* Even halves, so both timelines share the same centre line. */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--col-gap);
+  grid-template-rows: 1fr 1fr;
+  height: 100%;
+  min-height: 0;
 }
 
-/* Experience mirrors Education: entries left, spine and year on the right. */
-
-.group[data-side='right'] .aside {
-  order: 2;
+.stopCopy {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 1.05rem;
 }
 
-.group[data-side='right'] .entries {
-  padding: 0 var(--spine-pad) 0 0;
+.stopBelow .stopCopy {
+  grid-row: 2;
+  grid-column: 1;
+  justify-content: flex-start;
+  padding: 1.05rem 0 0;
 }
 
-.group[data-side='right'] .entries::before,
-.group[data-side='right'] .entries::after {
-  left: auto;
-  right: 0;
+.stopCard {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1.05rem 1.25rem 1.15rem;
 }
 
-.groupTitle {
+.stopCard::before,
+.stopCard::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  clip-path: var(--card-clip);
+}
+
+.stopCard::before {
+  inset: 0;
+  z-index: -2;
+  background: var(--journey-card-border);
+}
+
+.stopCard::after {
+  inset: 2px;
+  z-index: -1;
+  background:
+    linear-gradient(169deg, transparent 85%, rgb(154 224 190 / 0.35) 85% 93%, transparent 93%),
+    linear-gradient(169deg, #ffffff 62%, #f6fbf8 62%);
+}
+
+.stop[data-kind='Work'] .stopCard::after {
+  background:
+    linear-gradient(169deg, transparent 85%, rgb(228 163 86 / 0.4) 85% 93%, transparent 93%),
+    linear-gradient(169deg, #ffffff 62%, #fdfaf3 62%);
+}
+
+.stopBelow .stopMedia {
+  grid-row: 1;
+  grid-column: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 1.05rem;
+}
+
+.journeyIntro::after {
   display: none;
 }
 
-/* The year stays pinned while its entries pass on the right. */
-.aside {
-  position: relative;
+
+.stopMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.15rem;
 }
 
-/* Year and place share one left edge in a block centred in their half. It
-   parks with the visible gap between the year and the place on the screen's
-   midline, level with the spine's tip. A place that wraps grows downward, so
-   the year never jumps. The factors are DM Sans's baseline and cap height at
-   these line heights: the year's baseline to the top of the place's capitals. */
-.asideInner {
-  position: sticky;
-  top: calc(50vh - (var(--year-size) * 0.808 + 0.75rem + var(--place-size) * 0.108));
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: min(100%, var(--year-block));
-  margin-inline: auto;
+.stopDates {
+  margin: 0;
+  color: #5c6b63;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
 }
 
-.entryPhoto {
-  display: flex;
+.stopKind {
+  margin: 0;
+  color: #835818;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.stopTitle {
+  margin: 0;
+  color: #363636;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.stopPlace {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #414c45;
+}
+
+.stopPoint {
+  max-width: 40ch;
+  margin: 0.1rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--journey-muted);
+}
+
+.stopMedia {
   width: 100%;
-  max-width: 36rem;
-  margin-top: clamp(1.75rem, 3vw, 2.5rem);
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-  background: var(--field);
+  min-height: 0;
+  padding-top: 1.05rem;
 }
 
-.entryPhoto img {
+.stopMedia img {
   display: block;
+  box-sizing: border-box;
   width: 100%;
-  height: 100%;
+  height: min(100%, 11.5rem);
+  border: 2px solid #d7e3da;
+  border-radius: 6px;
   object-fit: cover;
 }
 
-/*
-  The turn after Education: the spine drops a little further, then becomes a
-  horizontal line from margin to margin. A dim track shows the shape; the
-  green fill draws over it (--down, then --across, both 0–1).
-*/
-.turn {
-  --down: 0;
-  --across: 0;
-  position: relative;
-  height: clamp(4rem, 8vw, 7rem);
-}
-
-.turnDown,
-.turnAcross {
-  position: absolute;
-  background: var(--track);
-}
-
-.turnDown {
-  top: 0;
-  /* Stops on the horizontal, so the dim tracks don't double up where they meet. */
-  bottom: 2px;
-  left: 50%;
-  width: 2px;
-}
-
-.turnAcross {
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-}
-
-.turnDown::after,
-.turnAcross::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--line);
-}
-
-.turnDown::after {
-  transform-origin: top;
-  transform: scaleY(var(--down));
-}
-
-/* Spreads out both ways from the centre of the 2px spine that comes down. */
-.turnAcross::after {
-  transform-origin: calc(50% + 1px) 50%;
-  transform: scaleX(var(--across));
-}
-
-/* After the last timeline: one clear way into the "More photos" gallery. */
-.photosCta {
-  display: flex;
+.journeyIntro {
+  flex-basis: clamp(16rem, 19vw, 18rem);
   justify-content: center;
-  margin-top: clamp(5rem, 10vw, 9rem);
+}
+
+.introPortrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  margin: 0;
+  z-index: 2;
+}
+
+.introPortrait img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+  border: 5px solid #ff6b00;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.introPortrait figcaption {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  left: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 2.5rem 1rem 1rem;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(transparent, rgb(16 28 21 / 0.85));
+  color: var(--surface-paper);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.introPortrait figcaption span {
+  color: var(--surface-paper);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.35;
 }
 
 .morePhotos {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 1.75rem;
-  border: 0;
+  min-height: 44px;
+  padding: 0.625rem 1.15rem;
+  border: 1px solid rgb(72 97 85 / 0.22);
   border-radius: 999px;
-  background: var(--field);
-  color: var(--ink);
+  background: #ffffff;
+  color: #363636;
   font: inherit;
-  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease;
+  pointer-events: auto;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
 .morePhotos:hover,
 .morePhotos:focus-visible {
-  background: var(--field-hover);
-  color: var(--accent);
+  background: #f3f7f4;
+  border-color: rgb(72 97 85 / 0.36);
+  color: #363636;
 }
 
 .morePhotos:focus-visible {
@@ -204,27 +441,62 @@
   outline-offset: 2px;
 }
 
-.morePhotosCount {
-  color: var(--secondary);
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
+.journeyButtons {
+  display: flex;
+  align-self: center;
+  gap: 0.125rem;
 }
 
-/* Empty until a photo is supplied: shows the space it will fill. */
+.journeyProgress {
+  height: 2px;
+  flex-shrink: 0;
+  margin: clamp(2.5rem, 6vh, 4.5rem) var(--gutter) 0.5rem;
+  background: rgb(82 124 103 / 0.2);
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+
+.journey[data-progress-hidden='true'] .journeyProgress {
+  opacity: 0;
+}
+
+.journeyProgress span {
+  display: block;
+  height: 100%;
+  background: var(--journey-line);
+  transform: scaleX(var(--journey-progress, 0));
+  transform-origin: left;
+}
+
+.journeyButtons button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--journey-ink);
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.journeyButtons button:hover:enabled { background: var(--surface-sage); }
+.journeyButtons button:disabled { opacity: 0.35; cursor: default; }
+.journeyButtons button:focus-visible,
+.journey .morePhotos:focus-visible {
+  outline: 2px solid var(--journey-line);
+  outline-offset: 4px;
+}
+
 .photoSlot {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
   color: var(--secondary);
-  font-size: 0.875rem;
-  text-align: center;
-}
-
-.photoSlot span + span {
   font-size: 0.8125rem;
-  opacity: 0.7;
+  text-align: center;
 }
 
 .srOnly {
@@ -236,131 +508,74 @@
   white-space: nowrap;
 }
 
-.year {
-  margin: 0;
-  font-size: var(--year-size);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.85;
-  letter-spacing: -0.05em;
-  animation: roll-in 560ms cubic-bezier(0.22, 1, 0.36, 1);
+.skills {
+  padding: clamp(3rem, 5vw, 5rem) var(--gutter);
+  background:
+    var(--surface-grain),
+    radial-gradient(ellipse 65% 45% at 0% 55%, rgb(213 233 217 / 0.55), transparent),
+    var(--ground);
 }
 
-.asideOrg {
-  /* A touch wider than the year, so long places stay on two lines. */
-  width: calc(var(--year-block) * 1.1);
-  margin: 1.5rem 0 0;
-  color: var(--place);
-  font-size: var(--place-size);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  animation: roll-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+.skillGroups {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--track);
 }
 
-/*
-  The spine: the hero's caret, stretched down the list. --spine (0–1) eases
-  toward the scroll position each frame, so it glides rather than steps.
-*/
-.entries {
-  --spine: 1;
-  position: relative;
-  /* Pull the spine into the middle of the column gap: the page's centre line.
-     The padding grows by the same amount, so the text stays put. */
-  margin: 0 0 0 calc(var(--col-gap) / -2);
-  padding: 0 0 0 calc(var(--spine-pad) + var(--col-gap) / 2);
-  list-style: none;
+.skillRow {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 4fr);
+  gap: 1.5rem;
+  align-items: baseline;
+  padding: clamp(1rem, 1.75vw, 1.5rem) 0;
+  border-bottom: 1px solid var(--track);
 }
 
-.entries::before,
-.entries::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 2px;
-  height: 100%;
-  transform-origin: top;
-}
-
-.entries::before {
-  background: var(--track);
-}
-
-.entries::after {
-  background: var(--line);
-  transform: scaleY(var(--spine));
-}
-
-.entry {
-  position: relative;
-  padding-bottom: clamp(6rem, 12vw, 11rem);
-}
-
-.entry:last-child {
-  padding-bottom: 0;
-}
-
-.dates {
+.skillCategory {
   margin: 0;
   color: var(--secondary);
   font-size: 1rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.entryTitle {
-  margin: 0.875rem 0 0;
-  max-width: 28ch;
-  color: var(--ink);
-  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
   font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
+  line-height: 1.5;
 }
 
-.datesUnder {
-  margin-top: 0.5rem;
-}
-
-.points,
-.point {
-  max-width: 60ch;
-  margin: 1.75rem 0 0;
-  color: var(--body);
-  font-size: 1rem;
-  line-height: 1.75;
-}
-
-.points {
-  display: grid;
-  gap: 1rem;
+.skillList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0;
+  margin: 0;
   padding: 0;
   list-style: none;
+  font-size: clamp(1.0625rem, 1.65vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
 }
 
-/* Dots sit inside the text column: each dot lines up with the title's left
-   edge, and wrapped lines align with the text after the dot, not under it. */
-.points li {
-  display: grid;
-  grid-template-columns: 0.375rem minmax(0, 1fr);
-  column-gap: 0.875rem;
+.skillList li {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
-.points li::before {
+.skillList li:not(:last-child)::after {
   content: '';
-  width: 0.375rem;
-  height: 0.375rem;
-  /* Centre on the first line: (line-height − dot) / 2. */
-  margin-top: calc((1.75em - 0.375rem) / 2);
+  flex-shrink: 0;
+  width: 0.15em;
+  height: 0.15em;
+  margin: 0 0.55em;
   border-radius: 50%;
-  background: var(--accent);
-  opacity: 0.75;
+  background: var(--line);
 }
 
 /* ── Projects ─────────────────────────────────────────────── */
 
 .projects {
-  padding: var(--section-gap) var(--gutter);
-  background: var(--field);
+  padding: 150px var(--gutter) var(--section-gap);
+  background:
+    var(--surface-grain),
+    linear-gradient(to bottom, var(--ground), transparent 25%, transparent 75%, var(--ground)),
+    radial-gradient(ellipse at 85% 45%, var(--surface-sage), var(--field) 75%);
 }
 
 .projectsHead {
@@ -469,12 +684,19 @@
 
 .close {
   padding: var(--section-gap) var(--gutter) clamp(2.5rem, 4vw, 3.5rem);
+  background:
+    var(--surface-grain),
+    linear-gradient(to bottom, var(--ground), transparent 55%),
+    radial-gradient(ellipse at 10% 100%, var(--surface-mint), var(--surface-sage) 55%, var(--ground));
 }
 
 .closeHeading {
   margin: 0;
   font-size: clamp(3rem, 8.4vw, 8.5rem);
-  font-weight: 500;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
   line-height: 0.95;
   letter-spacing: -0.045em;
 }
@@ -482,7 +704,7 @@
 .email {
   display: inline-block;
   margin-top: clamp(2rem, 4vw, 3rem);
-  color: var(--accent);
+  color: #c4842d;
   font-size: clamp(1.375rem, 3vw, 2.5rem);
   letter-spacing: -0.02em;
   text-decoration: underline;
@@ -498,28 +720,58 @@
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2rem;
+  gap: 0.9rem 1.25rem;
   margin: clamp(2rem, 3vw, 2.5rem) 0 0;
   padding: 0;
   list-style: none;
-  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
 }
 
 .links a {
-  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1.35rem;
+  border: 1px solid rgb(217 119 42 / 0.42);
+  border-radius: 999px;
+  background: rgb(255 138 48 / 0.09);
+  color: #9e4f16;
+  font-weight: 500;
   text-decoration: none;
-  transition: color 150ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
 .links a:hover,
 .links a:focus-visible {
-  color: var(--accent);
+  background: rgb(255 138 48 / 0.18);
+  border-color: rgb(217 119 42 / 0.72);
+  color: #7c3a0c;
+  transform: translateY(-1px);
 }
 
 .signoff {
-  margin: clamp(5rem, 10vw, 9rem) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: clamp(2.75rem, 5vw, 4.5rem) 0 0;
+}
+
+.signoffName,
+.signoffPlace {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.signoffName {
+  color: var(--ink);
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 500;
+}
+
+.signoffPlace {
   color: var(--secondary);
-  font-size: 0.9375rem;
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
 }
 
 .root a:focus-visible {
@@ -543,118 +795,71 @@
   to { opacity: 1; transform: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .year,
-  .asideOrg {
-    animation: none;
+/* A static reading layout also handles landscape phones and browser zoom. */
+@media (prefers-reduced-motion: reduce), (max-height: 760px), (max-width: 800px), (scripting: none) {
+  .journey {
+    height: auto !important;
+    min-height: 0;
   }
 
-  .entries::after,
-  .turnDown::after,
-  .turnAcross::after {
+  .journeyPin {
+    position: relative;
+    height: auto;
+    overflow: visible;
+    padding-block: 3rem;
+  }
+
+  .journeyHeader { margin-top: 0; }
+  .journeyStage { margin-block: 0; }
+
+  .journeyTrack {
+    flex-wrap: wrap;
+    gap: 2.5rem 2rem;
+    width: 100%;
+    transform: none !important;
+    height: auto;
+  }
+
+  .stop {
+    flex: 1 1 18rem;
+    max-width: 36rem;
+  }
+
+  .stopAbove { display: flex; flex-direction: column; }
+  .stopMedia { aspect-ratio: 3 / 2; padding: 0; margin-top: 1rem; }
+  .stopMedia img { height: 100%; }
+  .journeyIntro { flex: 1 1 18rem; max-width: 36rem; justify-content: flex-start; }
+  .introPortrait { max-width: 19rem; }
+  .stopCopy { padding-bottom: 0; }
+  .stopBelow .stopCopy { padding: 0; }
+  .stopBelow .stopMedia { display: block; padding: 0; }
+  .journey .journeyStage { overflow: visible; }
+  .journeyButtons { display: none; }
+  .journeyProgress { display: none; }
+  .stopDot,
+  .stopStem { display: none; }
+
+  .stop::after {
+    display: none;
+  }
+
+  .root [data-rise] {
+    opacity: 1;
     transform: none;
+    transition: none;
   }
 }
 
-/* ── Phones and narrow tablets ────────────────────────────── */
-
 @media (max-width: 800px) {
-  .timeline > .heading {
-    padding-left: 0;
+  .skillRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 
-  .group,
-  .group[data-side='right'],
+  .journeyHeader { align-items: flex-start; }
+
   .projectsHead {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .group[data-side='right'] .aside {
-    order: 0;
-  }
-
-  /* The spine runs down the left edge here, so the turn does too. */
-  .turnDown {
-    left: 0;
-  }
-
-  .turnAcross::after {
-    transform-origin: left;
-  }
-
-  /* One column: no gap to centre the spine in. */
-  .entries {
-    margin-left: 0;
-    padding-left: var(--spine-pad);
-  }
-
-  /* No room for the pinned year: it rides at the top of the screen instead. */
-  .aside {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: 0.75rem var(--gutter);
-    background: var(--ground);
-  }
-
-  /* Title and year on one row, the place on its own row beneath the year, so
-     a long name never wraps and the bar keeps one height between entries. */
-  .asideInner {
-    position: static;
-    width: auto;
-    margin-inline: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    column-gap: 0.875rem;
-    row-gap: 0.25rem;
-    text-align: left;
-  }
-
-  .asideNow {
-    display: contents;
-  }
-
-  .groupTitle {
-    display: block;
-    margin: 0;
-    color: var(--secondary);
-    font-size: 1.0625rem;
-  }
-
-  .year {
-    font-size: 2.5rem;
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-
-  .asideOrg {
-    grid-column: 1 / -1;
-    width: auto;
-    margin: 0;
-    font-size: clamp(0.9375rem, 4.9vw, 1.25rem);
-    line-height: 1.3;
-    letter-spacing: 0;
-    text-align: right;
-  }
-
-  /* On phones the swap shows as the year jumping to the other end of the bar. */
-  .group[data-side='right'] .asideInner {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .group[data-side='right'] .groupTitle {
-    grid-area: 1 / 2;
-    text-align: right;
-  }
-
-  .group[data-side='right'] .year {
-    grid-area: 1 / 1;
-  }
-
-  .group[data-side='right'] .asideOrg {
-    text-align: left;
   }
 
   .project {
@@ -667,3 +872,37 @@
     margin-top: 0.1em;
   }
 }
+
+@media (max-width: 480px) {
+  .journeyHeader { flex-wrap: wrap; gap: 0.75rem; }
+  .journeyHeader .sectionRule { display: none; }
+  .journeyActions { margin-top: 0; }
+  .journeyPin { padding-top: 2.5rem; }
+  .journeyHeader { margin-bottom: 1.75rem; }
+  .journeyTitle { font-size: clamp(2rem, 9vw, 2.5rem); }
+  .journeyTrack { gap: 2.25rem; }
+  .stop { flex-basis: 100%; }
+  .introPortrait {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    align-items: center;
+    gap: 1rem;
+    max-width: none;
+    aspect-ratio: auto;
+  }
+  .introPortrait img { aspect-ratio: 4 / 5; }
+  .introPortrait figcaption {
+    position: static;
+    padding: 0;
+    background: none;
+    color: var(--journey-ink);
+  }
+  .introPortrait figcaption span { color: var(--journey-muted); }
+  .stopTitle { font-size: 1.25rem; }
+  .stopDates { font-size: 0.8125rem; }
+  .stopPlace, .stopPoint { font-size: 0.9375rem; }
+}
+
+.scrollDown { display: none; }
+.journey[data-complete='true'] .scrollAlong { display: none; }
+.journey[data-complete='true'] .scrollDown { display: inline; }

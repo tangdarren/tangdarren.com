@@ -12,14 +12,20 @@
    */
   --page-side-inset: 0px;
 
-  /* Surfaces — cool stone, distinct from a warm paper ground */
-  --color-ink-950: 232 235 240; /* #e8ebf0 — page */
-  --color-ink-900: 247 248 250; /* cards */
-  --color-ink-850: 226 230 236;
-  --color-ink-800: 214 219 226;
-  --color-ink-700: 196 202 212;
-  --color-ink-600: 176 182 194;
-  --color-ink-500: 148 156 168;
+  /* Shared mint-and-cream surfaces; the hero carries the strongest color. */
+  --surface-cream: #f5f3ee;
+  --surface-paper: #faf9f5;
+  --surface-sage: #d5e9d9;
+  --surface-mint: #91ccb3;
+  --surface-hover: #e3eee3;
+  --surface-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.045' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  --color-ink-950: 245 243 238; /* cream — page */
+  --color-ink-900: 250 249 245; /* paper — cards */
+  --color-ink-850: 237 241 232;
+  --color-ink-800: 227 238 227;
+  --color-ink-700: 213 233 217;
+  --color-ink-600: 184 203 189;
+  --color-ink-500: 148 170 155;
 
   /* Text */
   --color-mist-50: 14 14 14;

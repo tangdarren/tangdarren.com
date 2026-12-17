@@ -1,25 +1,29 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+} from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { EDUCATION, EXPERIENCE } from '@/data/experience';
-import { GALLERY_COUNT } from '@/data/gallery';
 import { HOMEPAGE_PROJECTS } from '@/data/homepage';
 import { RESUME_PDF_PATH, SOCIAL_LINKS } from '@/data/socials';
+import { SKILL_GROUPS } from '@/data/skills';
 
 import PhotoGallery, { type PhotoGalleryHandle } from './PhotoGallery';
 import styles from './Chronicle.module.css';
 
-interface TimelineEntry {
+interface JourneyEntry {
   id: string;
+  kind: 'Education' | 'Work';
   title: ReactNode;
-  /** Shown under the pinned year. */
   place: string;
   dates: string;
-  year: number;
   sortKey: number;
   points?: string[];
-  /** Drop a photo in public/timeline/ and set it here; until then a sized slot shows. */
   photo?: { src: string; alt: string; zoom?: number };
 }
 
@@ -33,69 +37,45 @@ function startOf(dates: string) {
   return { year, key: year * 12 + Math.max(0, MONTHS.indexOf(match[1].toLowerCase())) };
 }
 
-/** "Bachelor of Science in Computer Science": the field starts its own row. */
-function degreeTitle(degree: string): ReactNode {
-  const [level, field] = degree.split(' in ');
-  if (!field) return degree;
-  return <>{level} in <br />{field}</>;
-}
+const EXPERIENCE_ENTRIES: JourneyEntry[] = EXPERIENCE.map<JourneyEntry>((job) => {
+  const start = startOf(job.dates ?? '');
+  return {
+    id: job.company,
+    kind: 'Work',
+    title: job.role,
+    place: job.company,
+    dates: job.dates ?? '',
+    sortKey: start.key,
+    points: job.bullets,
+    photo: job.photo,
+  };
+}).sort((a, b) => a.sortKey - b.sortKey);
 
-const EXPERIENCE_ENTRIES: TimelineEntry[] = EXPERIENCE.map((job) => {
-    const start = startOf(job.dates ?? '');
-    return {
-      id: job.company,
-      title: job.role,
-      place: job.company,
-      dates: job.dates ?? '',
-      year: start.year,
-      sortKey: start.key,
-      points: job.bullets,
-      photo: job.photo,
-    };
-  }).sort((a, b) => a.sortKey - b.sortKey);
+const EDUCATION_ENTRIES: JourneyEntry[] = EDUCATION.map<JourneyEntry>((school) => {
+  const start = startOf(school.dates);
+  return {
+    id: school.school,
+    kind: 'Education',
+    title: school.school,
+    place: school.degree,
+    dates: school.dates,
+    sortKey: start.key,
+    photo: school.photo,
+  };
+}).sort((a, b) => a.sortKey - b.sortKey);
 
-const EDUCATION_ENTRIES: TimelineEntry[] = EDUCATION.map((school) => {
-    const start = startOf(school.dates);
-    return {
-      id: school.school,
-      title: degreeTitle(school.degree),
-      place: school.school,
-      dates: school.dates,
-      year: start.year,
-      sortKey: start.key,
-      photo: school.photo,
-    };
-  }).sort((a, b) => a.sortKey - b.sortKey);
+const JOURNEY_ENTRIES = [...EDUCATION_ENTRIES, ...EXPERIENCE_ENTRIES]
+  .sort((a, b) => a.sortKey - b.sortKey);
 
-/**
- * After Education: the spine runs on a little, then turns into a horizontal
- * line across the page, closing Education before Experience begins. The
- * timeline above draws it, as the end of its own line.
- */
-function SpineTurn({ ref }: { ref: Ref<HTMLDivElement> }) {
-  return (
-    <div ref={ref} className={styles.turn} aria-hidden="true">
-      <span className={styles.turnDown} />
-      <span className={styles.turnAcross} />
-    </div>
-  );
-}
-
-/** How far `distance` is through a stretch of the line, 0–1. */
-function drawn(distance: number, length: number) {
-  return length > 0 ? Math.min(1, Math.max(0, distance / length)) : 0;
-}
-
-/** The entry's photo, or an empty slot of the same size until one is supplied. */
-function EntryPhoto({ entry, className }: { entry: TimelineEntry; className: string }) {
+function EntryPhoto({ entry }: { entry: JourneyEntry }) {
   if (entry.photo) {
     return (
-      <div className={className}>
+      <div className={styles.stopMedia}>
         <img
           src={entry.photo.src}
           alt={entry.photo.alt}
-          width={1400}
-          height={933}
+          width={900}
+          height={600}
           loading="lazy"
           decoding="async"
           style={entry.photo.zoom ? { transform: `scale(${entry.photo.zoom})` } : undefined}
@@ -104,168 +84,202 @@ function EntryPhoto({ entry, className }: { entry: TimelineEntry; className: str
     );
   }
   return (
-    <div className={`${className} ${styles.photoSlot}`} aria-hidden="true">
+    <div className={`${styles.stopMedia} ${styles.photoSlot}`} aria-hidden="true">
       <span>Photo · {entry.place}</span>
-      <span>3:2, at least 1500 × 1000</span>
     </div>
   );
 }
 
 /**
- * One run of the timeline. The year pins beside it; Experience mirrors
- * Education, so the year swaps sides when you cross from one to the other.
+ * Sticky horizontal rail. Vertical scroll drives the track sideways, then the
+ * section releases and you continue down the page.
  */
-function TimelineGroup({
+function JourneyRail({
   id,
+  indexLabel,
   title,
   entries,
-  side,
-  turn = false,
-  footer,
+  onOpenPhotos,
 }: {
   id: string;
+  indexLabel: string;
   title: string;
-  entries: TimelineEntry[];
-  side: 'left' | 'right';
-  /** Carry the spine on into the line that closes this section. */
-  turn?: boolean;
-  /** Rendered under the timeline, inside the section. */
-  footer?: ReactNode;
+  entries: JourneyEntry[];
+  onOpenPhotos: () => void;
 }) {
-  const listRef = useRef<HTMLOListElement>(null);
-  const turnRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLOListElement>(null);
+  const previousRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
 
-  // The line eases toward the middle of the viewport each frame. The spine, the
-  // drop and the horizontal are one distance along one line, so each can only
-  // start once the part before it has finished, however fast the scroll. The
-  // pinned year changes when the line itself reaches an entry.
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const turn = turnRef.current;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let target = 0;
-    let current = 0;
+  const moveMilestone = (direction: -1 | 1) => {
+    const section = sectionRef.current;
+    const pin = pinRef.current;
+    const track = trackRef.current;
+    if (!section || !pin || !track || getComputedStyle(pin).position !== 'sticky') return;
+    const horizontal = track.scrollWidth - section.clientWidth;
+    const travel = section.offsetHeight - pin.offsetHeight;
+    if (horizontal <= 0 || travel <= 0) return;
+    const start = window.scrollY + section.getBoundingClientRect().top;
+    const step = (track.children[1] as HTMLElement | undefined)?.offsetWidth ?? section.clientWidth / 3;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const target = window.scrollY - start + direction * (step + gap) / horizontal * travel;
+    window.scrollTo({ top: start + Math.max(0, Math.min(travel, target)), behavior: 'smooth' });
+  };
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const pin = pinRef.current;
+    const track = trackRef.current;
+    if (!section || !pin || !track) return;
+    let horizontal = 0;
+    let travel = 0;
     let frame = 0;
-    let lastActive = -1;
-    let listLength = 0;
-    let dropLength = 0;
-    let acrossLength = 0;
-
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let previousProgress = -1;
+    let previousHidden: boolean | null = null;
+    const update = () => {
+      frame = 0;
+      const scrolled = -section.getBoundingClientRect().top;
+      // Hide the progress bar once the rail releases and scrolls toward Skills;
+      // bring it back as soon as you scroll back into the timeline.
+      const hidden = travel > 0 && scrolled > travel + 24;
+      if (hidden !== previousHidden) {
+        previousHidden = hidden;
+        if (hidden) section.dataset.progressHidden = 'true';
+        else delete section.dataset.progressHidden;
+      }
+      const p = travel ? Math.min(1, Math.max(0, scrolled / travel)) : 0;
+      // Rails outside their scroll range need no transform updates.
+      if (p === previousProgress) return;
+      previousProgress = p;
+      track.style.transform = `translate3d(${-horizontal * p}px, 0, 0)`;
+      pin.style.setProperty('--journey-progress', String(p));
+      if (previousRef.current) previousRef.current.disabled = p <= 0.001;
+      if (nextRef.current) nextRef.current.disabled = p >= 0.999 || !travel;
+    };
     const measure = () => {
-      const rect = list.getBoundingClientRect();
-      listLength = rect.height;
-      dropLength = turn?.offsetHeight ?? 0;
-      // The horizontal draws over the next fifth of the screen.
-      acrossLength = turn ? window.innerHeight * 0.2 : 0;
-      const end = listLength + dropLength + acrossLength;
-      target = Math.min(end, Math.max(0, window.innerHeight * 0.5 - rect.top));
-    };
-    const paint = () => {
-      const spine = drawn(current, listLength);
-      list.style.setProperty('--spine', spine.toFixed(4));
-      if (turn) {
-        const pastList = current - listLength;
-        turn.style.setProperty('--down', drawn(pastList, dropLength).toFixed(4));
-        turn.style.setProperty('--across', drawn(pastList - dropLength, acrossLength).toFixed(4));
-      }
-      const height = list.offsetHeight || 1;
-      let index = 0;
-      Array.from(list.children).forEach((child, i) => {
-        const item = child as HTMLElement;
-        if (item.offsetTop / height <= spine + 0.001) index = i;
-      });
-      if (index !== lastActive) {
-        lastActive = index;
-        setActive(index);
-      }
-    };
-    const tick = () => {
-      current += (target - current) * 0.12;
-      if (Math.abs(target - current) < 0.5) current = target;
-      paint();
-      frame = current === target ? 0 : requestAnimationFrame(tick);
+      // Measure only when dimensions change; scrolling updates transforms only.
+      const pinned = getComputedStyle(pin).position === 'sticky';
+      horizontal = pinned ? Math.max(0, track.scrollWidth - section.clientWidth) : 0;
+      travel = horizontal > 0
+        ? Math.max(horizontal, window.innerHeight)
+        : 0;
+      const height = pinned ? `${pin.offsetHeight + travel}px` : 'auto';
+      if (section.style.height !== height) section.style.height = height;
+      previousProgress = -1;
+      update();
     };
     const onScroll = () => {
-      measure();
-      if (reduceMotion) {
-        current = target;
-        paint();
-      } else if (!frame) {
-        frame = requestAnimationFrame(tick);
-      }
+      if (!frame) frame = requestAnimationFrame(update);
     };
-
+    const observer = new ResizeObserver(measure);
+    observer.observe(pin);
+    observer.observe(track);
+    section.dataset.railReady = 'true';
     measure();
-    current = target;
-    paint();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', measure);
+    motion.addEventListener('change', measure);
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
+      delete section.dataset.railReady;
+      delete section.dataset.progressHidden;
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', measure);
+      motion.removeEventListener('change', measure);
     };
-  }, []);
-
-  const current = entries[active] ?? entries[0];
+  }, [entries]);
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={styles.timeline}>
-      <h2 id={`${id}-title`} className={styles.heading} data-rise>{title}</h2>
-
-      <div className={styles.group} data-side={side}>
-        <div className={styles.aside}>
-          <div className={styles.asideInner}>
-            {/* Phones only: names the pinned bar once the heading scrolls away. */}
-            <p className={styles.groupTitle} aria-hidden="true">{title}</p>
-            <div className={styles.asideNow} aria-hidden="true">
-              <p key={current.year} className={styles.year}>{current.year}</p>
-              <p key={current.id} className={styles.asideOrg}>{current.place}</p>
+    <section
+      id={id}
+      ref={sectionRef}
+      aria-labelledby={`${id}-title`}
+      className={styles.journey}
+    >
+      <div ref={pinRef} className={styles.journeyPin}>
+        <header className={styles.journeyHeader}>
+          <div className={styles.journeyHeading}>
+            <span className={styles.sectionIndex} aria-hidden="true">{indexLabel}</span>
+            <h2 id={`${id}-title`} className={styles.journeyTitle}>
+              {title}
+            </h2>
+          </div>
+          <span className={styles.sectionRule} aria-hidden="true" />
+          <div className={styles.journeyActions}>
+            <button type="button" className={styles.morePhotos} onClick={onOpenPhotos}>
+              More photos
+            </button>
+            <div className={styles.journeyButtons}>
+              <button ref={previousRef} type="button" aria-label="Previous milestone" onClick={() => moveMilestone(-1)}>
+                <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+              <button ref={nextRef} type="button" aria-label="Next milestone" onClick={() => moveMilestone(1)}>
+                <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
+              </button>
             </div>
           </div>
-        </div>
+        </header>
 
-        <ol ref={listRef} className={styles.entries}>
-          {entries.map((entry) => (
-            <li key={entry.id} className={styles.entry} data-rise>
-              <h3 className={styles.entryTitle}>
-                {entry.title}
-                {/* The place is pinned beside the year; keep it for screen readers. */}
-                <span className={styles.srOnly}>, {entry.place}</span>
-              </h3>
-              <p className={`${styles.dates} ${styles.datesUnder}`}>{entry.dates}</p>
-              {entry.points && (entry.points.length > 1 ? (
-                <ul className={styles.points}>
-                  {entry.points.map((point) => <li key={point}>{point}</li>)}
-                </ul>
-              ) : (
-                <p className={styles.point}>{entry.points[0]}</p>
-              ))}
-              <EntryPhoto entry={entry} className={styles.entryPhoto} />
+        <div className={styles.journeyStage}>
+          <ol
+            ref={trackRef}
+            className={styles.journeyTrack}
+            aria-label={`${title} timeline`}
+          >
+            <li className={`${styles.stop} ${styles.journeyIntro}`} aria-label="Introduction">
+              <figure className={styles.introPortrait}>
+                <img src="/timeline/darren-portrait.png" alt="Darren Tang in a suit in front of a stone building" width={1248} height={1248} loading="lazy" decoding="async" />
+                <figcaption>Darren Tang <span>A lifelong learner</span></figcaption>
+              </figure>
             </li>
-          ))}
-        </ol>
+            {entries.map((entry, index) => (
+              <li
+                key={entry.id}
+                data-cut={index % 3}
+                data-kind={entry.kind}
+                className={`${styles.stop}${index % 2 === 1 ? ` ${styles.stopBelow}` : ''}`}
+              >
+                <article className={styles.stopAbove}>
+                  <div className={styles.stopCopy}>
+                    <div className={styles.stopCard}>
+                      <div className={styles.stopMeta}>
+                        <p className={styles.stopDates}>{entry.dates}</p>
+                        <p className={styles.srOnly}>{entry.kind}</p>
+                      </div>
+                      <h3 className={styles.stopTitle}>{entry.title}</h3>
+                      <p className={styles.stopPlace}>{entry.place}</p>
+                      {entry.points?.[0] && (
+                        <p className={styles.stopPoint}>{entry.points[0]}</p>
+                      )}
+                    </div>
+                  </div>
+                  <EntryPhoto entry={entry} />
+                </article>
+                <span className={styles.stopStem} aria-hidden="true" />
+                <span className={styles.stopDot} aria-hidden="true" />
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className={styles.journeyProgress} aria-hidden="true"><span /></div>
       </div>
-      {turn && <SpineTurn ref={turnRef} />}
-      {footer}
     </section>
   );
 }
 
 /**
- * Below the hero: the intro's typing caret drops into a spine that is drawn
- * down the timeline as you scroll, then the project index and a contact close.
+ * Education and experience share one chronological rail, followed by projects
+ * and contact.
  */
 export default function Chronicle() {
   const rootRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<PhotoGalleryHandle>(null);
   const openPhotos = () => galleryRef.current?.open();
 
-  // Parts below the fold rise in once as they enter. Content is visible by
-  // default: only nodes marked data-pending here are hidden, so anything React
-  // re-creates later (or anything if script fails) simply shows.
   useEffect(() => {
     const root = rootRef.current;
     if (!root || typeof IntersectionObserver === 'undefined') return;
@@ -292,32 +306,39 @@ export default function Chronicle() {
 
   return (
     <div ref={rootRef} className={styles.root}>
-      {/* Oldest first: the story starts at UW–Madison in 2021. */}
-      <TimelineGroup
-        id="education"
-        title="Education"
-        entries={EDUCATION_ENTRIES}
-        side="left"
-        turn
-      />
-      <TimelineGroup id="experience" title="Experience" entries={EXPERIENCE_ENTRIES}
-        side="left"
-        footer={
-          <div className={styles.photosCta}>
-            <button type="button" className={styles.morePhotos} onClick={openPhotos}>
-              More photos <span className={styles.morePhotosCount}>{GALLERY_COUNT}</span>
-            </button>
-          </div>
-        }
+      <span id="education" aria-hidden="true" />
+      <JourneyRail
+        id="experience"
+        indexLabel="01"
+        title="My Journey"
+        entries={JOURNEY_ENTRIES}
+        onOpenPhotos={openPhotos}
       />
       <PhotoGallery ref={galleryRef} />
 
+      <section id="skills" aria-labelledby="skills-title" className={styles.skills}>
+        <div className={styles.sectionHead} data-rise>
+          <span className={styles.sectionIndex} aria-hidden="true">02</span>
+          <h2 id="skills-title" className={styles.heading}>Skills</h2>
+          <span className={styles.sectionRule} aria-hidden="true" />
+        </div>
+        <div className={styles.skillGroups}>
+          {SKILL_GROUPS.map((group) => (
+            <div key={group.label} className={styles.skillRow} data-rise>
+              <h3 className={styles.skillCategory}>{group.label}</h3>
+              <ul className={styles.skillList} aria-label={group.label}>
+                {group.items.map((skill) => <li key={skill}>{skill}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section id="projects" aria-labelledby="projects-title" className={styles.projects}>
-        <div className={styles.projectsHead}>
-          <h2 id="projects-title" className={styles.heading} data-rise>Projects</h2>
-          <p className={styles.lede} data-rise>
-            Things I built to learn something properly. Each one opens its code on GitHub.
-          </p>
+        <div className={styles.sectionHead} data-rise>
+          <span className={styles.sectionIndex} aria-hidden="true">03</span>
+          <h2 id="projects-title" className={styles.heading}>Projects</h2>
+          <span className={styles.sectionRule} aria-hidden="true" />
         </div>
         <ul className={styles.projectList}>
           {HOMEPAGE_PROJECTS.map((project) => (
@@ -344,21 +365,24 @@ export default function Chronicle() {
       </section>
 
       <footer id="contact" aria-labelledby="contact-title" className={styles.close}>
-        <h2 id="contact-title" className={styles.closeHeading} data-rise>Let&apos;s build something.</h2>
+        <h2 id="contact-title" className={styles.closeHeading} data-rise>Let&apos;s build together.</h2>
         <a className={styles.email} href="mailto:tang.darren@gmail.com" data-rise>
           tang.darren@gmail.com
         </a>
         <ul className={styles.links} data-rise>
           {SOCIAL_LINKS.filter((link) => link.label !== 'Email').map((link) => (
             <li key={link.label}>
-              <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>
+              <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
             </li>
           ))}
           <li>
-            <a href={RESUME_PDF_PATH} target="_blank" rel="noopener noreferrer">Résumé ↗</a>
+            <a href={RESUME_PDF_PATH} target="_blank" rel="noopener noreferrer">Resume</a>
           </li>
         </ul>
-        <p className={styles.signoff}>Darren Tang · California · {new Date().getFullYear()}</p>
+        <div className={styles.signoff}>
+          <p className={styles.signoffName}>Darren Tang</p>
+          <p className={styles.signoffPlace}>San Francisco</p>
+        </div>
       </footer>
     </div>
   );

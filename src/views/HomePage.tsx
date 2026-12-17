@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 
 import Chronicle from '@/components/home/Chronicle';
 import Grainient from '@/components/home/Grainient';
@@ -9,15 +9,45 @@ import styles from './HomePage.module.css';
 
 type IntroPhase = 'loading' | 'revealing' | 'complete';
 
-const DESCRIPTION = 'I build AI tools for real workflows.';
-/** When the cursor starts typing the description, after the name lands. */
-const TYPE_START_MS = 1150;
-const TYPE_CHAR_MS = 24;
+const LOCATION_TEXT = 'San Francisco';
+/** When the cursor starts typing the location, after the name lands. */
+const TYPE_START_MS = 1450;
+const TYPE_CHAR_MS = 80;
 
 /** Reads a CSS time variable in ms (production CSS may normalize 900ms to .9s). */
 function cssDurationMs(element: Element, name: string, fallback: number) {
   const value = getComputedStyle(element).getPropertyValue(name).trim();
   return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000) || fallback;
+}
+
+const FIRST_NAME = 'Darren';
+const LAST_NAME = 'Tang';
+
+function NameWord({
+  text,
+  lead,
+  wordRef,
+}: {
+  text: string;
+  lead?: string;
+  wordRef: (node: HTMLSpanElement | null) => void;
+}) {
+  return (
+    <span
+      className={styles.word}
+      ref={wordRef}
+      style={lead ? { '--type-lead': lead } as CSSProperties : undefined}
+    >
+      <span className={styles.srOnly}>{text}</span>
+      <span aria-hidden="true" className={styles.glyphs}>
+        {[...text].map((char, index) => (
+          <span key={`${char}-${index}`} className={styles.glyph} style={{ '--i': index } as CSSProperties}>
+            <span className={styles.letter}>{char}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
 }
 
 /** Name-first intro. The existing portfolio lives in PortfolioContent. */
@@ -38,10 +68,13 @@ export default function HomePage() {
       if (!word || !start || typeof word.animate !== 'function') return;
       const end = word.getBoundingClientRect();
       if (!end.width || !end.height) return;
-      const duration = cssDurationMs(word, '--hero-move-duration', 900);
+      const duration = cssDurationMs(word, '--hero-move-duration', 950);
+      // One scale for both axes. A separate height scale stretches Tang,
+      // because its line box and its letter width don't share a ratio.
+      const scale = start.width / end.width;
       animations.push(word.animate([
         {
-          transform: `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width}, ${start.height / end.height})`,
+          transform: `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${scale})`,
         },
         { transform: 'none' },
       ], {
@@ -59,14 +92,14 @@ export default function HomePage() {
     };
   }, [phase]);
 
-  // The intro cursor carries on: it types the description, then stays as a caret.
+  // The intro cursor types the location, then disappears when the reveal completes.
   useEffect(() => {
     if (phase !== 'revealing') return;
     let count = 0;
     let timer = setTimeout(function step() {
       count += 1;
       setTyped(count);
-      if (count >= DESCRIPTION.length) setPhase('complete');
+      if (count >= LOCATION_TEXT.length) setPhase('complete');
       else timer = setTimeout(step, TYPE_CHAR_MS);
     }, TYPE_START_MS);
     return () => clearTimeout(timer);
@@ -126,7 +159,7 @@ export default function HomePage() {
         setPhase('revealing');
         // Also complete if animation events are disabled or interrupted, leaving
         // the typing plenty of room so this never cuts it off.
-        timers.push(setTimeout(finish, TYPE_START_MS + DESCRIPTION.length * TYPE_CHAR_MS * 2));
+        timers.push(setTimeout(finish, TYPE_START_MS + LOCATION_TEXT.length * TYPE_CHAR_MS * 2));
       });
     }
 
@@ -138,7 +171,7 @@ export default function HomePage() {
     };
   }, []);
 
-  const shown = phase === 'complete' ? DESCRIPTION.length : typed;
+  const shown = phase === 'complete' ? LOCATION_TEXT.length : typed;
 
   return (
     <>
@@ -155,32 +188,45 @@ export default function HomePage() {
       <Grainient
         className={styles.backdrop}
         bleedTop={0.5}
-        color1="#f4f6f8"
-        color2="#d5dce6"
-        color3="#e8ebf0"
-        contrast={1.05}
-        saturation={0.7}
-        grainAmount={0.04}
+        colors={['#faf5ea', '#9ae0be', '#fce8c5', '#f9b560', '#f37f40']}
+        angle={52}
+        bands={1.25}
+        softness={0.92}
+        flow={1.25}
+        scale={1.0}
+        speed={1.0}
+        loopDuration={14}
+        silk={0.34}
+        grainAmount={0.065}
+        grainSize={1.25}
+        grainAnimated
+        contrast={1.04}
+        saturation={1.08}
+        interactive
+        stir={0.75}
       />
       <span className={styles.overscrollFix} aria-hidden="true" />
       <div className={styles.content}>
+        <span className={styles.panel} aria-hidden="true" />
         <h1 id="hero-name" className={styles.name}>
           <span className={styles.nameText}>
-            <span className={styles.word} ref={(node) => { words.current[0] = node; }}>Darren</span>{' '}
-            <span className={styles.word} ref={(node) => { words.current[1] = node; }}>Tang</span>
+            <NameWord text={FIRST_NAME} wordRef={(node) => { words.current[0] = node; }} />
+            {' '}
+            <NameWord
+              text={LAST_NAME}
+              lead={`calc(${FIRST_NAME.length} * var(--type-step) + var(--type-gap))`}
+              wordRef={(node) => { words.current[1] = node; }}
+            />
           </span>
         </h1>
         <div className={styles.details}>
-          <p className={styles.role}>
-            Software Engineer
-            <span className={styles.place}>California</span>
-          </p>
-          <p className={styles.description}>
-            <span className={styles.srOnly}>{DESCRIPTION}</span>
+          <p className={styles.role}>Software Engineer</p>
+          <p className={styles.place}>
+            <span className={styles.srOnly}>{LOCATION_TEXT}</span>
             <span aria-hidden="true">
-              {DESCRIPTION.slice(0, shown)}
+              {LOCATION_TEXT.slice(0, shown)}
               <span className={styles.caret} />
-              <span className={styles.untyped}>{DESCRIPTION.slice(shown)}</span>
+              <span className={styles.untyped}>{LOCATION_TEXT.slice(shown)}</span>
             </span>
           </p>
         </div>
@@ -195,8 +241,8 @@ export default function HomePage() {
           decoding="async"
         />
       </figure>
-      <a href="#education" className={styles.scrollHint} aria-label="Scroll to education and experience">
-        <span>Scroll</span>
+      <a href="#experience" className={styles.scrollHint} aria-label="Scroll to education and work">
+        <span>More</span>
         <svg viewBox="0 0 16 24" width="11" height="16" aria-hidden="true">
           <path d="M8 2v19M2 15l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

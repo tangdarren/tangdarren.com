@@ -1,5 +1,5 @@
 .dialog {
-  --ground: #e8ebf0;
+  --ground: var(--surface-cream);
   --ink: #0e0e0e;
   --secondary: #555555;
   --accent: #c8102e;
@@ -14,7 +14,10 @@
   border: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--ground);
+  background:
+    var(--surface-grain),
+    radial-gradient(ellipse 90% 35rem at 100% 0%, var(--surface-sage), transparent),
+    var(--ground);
   color: var(--ink);
   color-scheme: light;
   font-family: var(--font-dm-sans), sans-serif;
@@ -55,7 +58,7 @@
   height: 2.75rem;
   border: 0;
   border-radius: 50%;
-  background: #d5dae2;
+  background: var(--surface-sage);
   color: var(--ink);
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease;
@@ -63,7 +66,7 @@
 
 .close:hover,
 .close:focus-visible {
-  background: #c8ced8;
+  background: var(--surface-mint);
   color: var(--accent);
 }
 
@@ -104,7 +107,7 @@
   height: 100%;
   object-fit: cover;
   object-position: var(--pos, center);
-  background: #d5dae2;
+  background: var(--surface-sage);
 }
 
 @keyframes gallery-in {

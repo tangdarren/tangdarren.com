@@ -15,7 +15,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     location: 'Santa Clara, CA',
     dates: 'January 2027 – Present',
     bullets: [
-      'Planned focus: applying deep learning to image and video analysis in computer vision research directed by Dr. Ying Liu.',
+      'Deep learning directed research with Dr. Ying Liu.',
     ],
     photo: {
       src: '/timeline/scu-researcher.jpg',
@@ -28,7 +28,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     location: 'South San Francisco, CA',
     dates: 'June 2026 – September 2026',
     bullets: [
-      'Built a multi-agent system that flagged CRM issues and cut weekly QC review from 25 to 15 hours. Developed a Python tool to flag sensitive data in LLM workflows, achieving a 95% detection rate across thousands of samples.',
+      'AI agents and workflow automations for business operations.',
     ],
     photo: {
       src: '/timeline/veracyte.jpg',
@@ -41,7 +41,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     location: 'Remote',
     dates: 'January 2026 – May 2026',
     bullets: [
-      'Built Rust, TypeScript, and C++ testbeds to evaluate the accuracy, relevance, and reasoning of LLM responses. Ran A/B tests on models, MCP integrations, and prompts to support RLHF and fine-tuning.',
+      'LLM evaluation, structured criteria, and prompt design.',
     ],
     photo: {
       src: '/timeline/dataannotation.jpg',
@@ -54,7 +54,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     location: 'Union City, CA',
     dates: 'June 2025 – September 2025',
     bullets: [
-      'Built a Java and SQL inventory service that automated reorder checks and cut review time by 50%. Worked with CNC operators to prototype tool lookup, material tracking, and tool life monitoring.',
+      'Inventory management software for CNC manufacturing.',
     ],
     photo: {
       src: '/timeline/sonic-engineering.jpg',
@@ -75,13 +75,14 @@ export interface EducationEntry {
   school: string;
   degree: string;
   dates: string;
+  location?: string;
   photo?: TimelinePhoto;
 }
 
 export const EDUCATION: EducationEntry[] = [
   {
     school: 'Santa Clara University',
-    degree: 'Master of Science in Computer Science and Engineering',
+    degree: 'Master of Science in Computer Science',
     dates: 'September 2025 – June 2027',
     photo: {
       src: '/timeline/santa-clara.jpg',
@@ -95,6 +96,16 @@ export const EDUCATION: EducationEntry[] = [
     photo: {
       src: '/timeline/uw-madison-2025.jpg',
       alt: 'Darren smiling in a black and red graduation gown on the lawn in front of Bascom Hall at UW–Madison.',
+    },
+  },
+  {
+    school: 'Mission San Jose High School',
+    degree: 'High School Diploma',
+    location: 'Fremont, CA',
+    dates: 'August 2017 – June 2021',
+    photo: {
+      src: '/timeline/msjhs.jpg',
+      alt: 'Darren speaking in a debate round for Mission San Jose High School in Fremont, CA.',
     },
   },
 ];

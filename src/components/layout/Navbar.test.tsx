@@ -11,8 +11,7 @@ describe('SiteHeader', () => {
     renderWithProviders(<SiteHeader />, { initialPath: '/projects/expensense' });
 
     const primary = screen.getAllByRole('navigation', { name: 'Primary' })[0];
-    expect(within(primary).getByRole('link', { name: 'Education' })).toHaveAttribute('href', '/#education');
-    expect(within(primary).getByRole('link', { name: 'Experience' })).toHaveAttribute('href', '/#experience');
+    expect(within(primary).getByRole('link', { name: 'My Journey' })).toHaveAttribute('href', '/#experience');
     expect(within(primary).getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/#projects');
     expect(screen.getAllByRole('link', { name: 'Darren Tang — home' })[0]).toHaveAttribute('href', '/');
 

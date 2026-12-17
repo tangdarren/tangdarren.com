@@ -10,17 +10,31 @@ describe('Homepage intro', () => {
   it('shows the introduction, then the timeline, projects and contact, without the header', () => {
     renderWithProviders(<Layout><HomePage /></Layout>, { initialPath: '/' });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Darren Tang' })).toBeVisible();
-    expect(screen.getByText('Software Engineer')).toBeVisible();
-    expect(screen.getByText('California')).toBeVisible();
-    // The visible typed copy is aria-hidden; the readable sentence is one node.
-    expect(screen.getByText('I build AI tools for real workflows.', { ignore: '[aria-hidden="true"] *' })).toBeInTheDocument();
+    const hero = document.getElementById('home') as HTMLElement;
+    expect(within(hero).getByRole('heading', { level: 1, name: 'Darren Tang' })).toBeVisible();
+    expect(within(hero).getByText('Software Engineer', { ignore: '[aria-hidden="true"] *' })).toBeInTheDocument();
+    expect(within(hero).getByText('San Francisco', { ignore: '[aria-hidden="true"] *' })).toBeInTheDocument();
+    expect(screen.queryByText('I build AI tools for real workflows.')).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Portfolio intro' })).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Experience' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: 'AI Agent Development Intern, Veracyte' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Education' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: /Bachelor of Science/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'My Journey' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'AI Agent Development Intern' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'University of Wisconsin, Madison' })).toBeInTheDocument();
+    const timeline = screen.getByRole('list', { name: 'My Journey timeline' });
+    const entries = within(timeline).getAllByRole('listitem');
+    expect(entries).toHaveLength(8);
+    expect(within(timeline).getByRole('img', { name: /Darren Tang in a suit/ })).toBeInTheDocument();
+    expect(within(timeline).getAllByText('Education')).toHaveLength(3);
+    expect(within(timeline).getAllByText('Work')).toHaveLength(4);
+    expect(entries.slice(1).map(entry => within(entry).getByRole('heading').textContent)).toEqual([
+      'Mission San Jose High School',
+      'University of Wisconsin, Madison',
+      'Full Stack Software Engineer Intern',
+      'Santa Clara University',
+      'Artificial Intelligence Analyst',
+      'AI Agent Development Intern',
+      'Incoming Graduate Researcher',
+    ]);
     expect(screen.getByRole('heading', { level: 2, name: 'Projects' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Tempest/ })).toHaveAttribute('href', 'https://github.com/tangdarren/stock-market-dashboard');
     expect(screen.getByRole('link', { name: 'tang.darren@gmail.com' })).toHaveAttribute('href', 'mailto:tang.darren@gmail.com');
@@ -30,7 +44,7 @@ describe('Homepage intro', () => {
 
 
 describe('More photos', () => {
-  it('opens the gallery with every moment from the button after Experience', async () => {
+  it('opens the gallery with every moment from the journey header button', async () => {
     const user = userEvent.setup();
     renderWithProviders(<HomePage />);
 
@@ -68,7 +82,7 @@ describe('Intro loading lifecycle', () => {
     return release;
   }
 
-  it('waits for the font before revealing the hero, then finishes after typing the description', async () => {
+  it('waits for the font before revealing the hero, then finishes after typing the location', async () => {
     vi.useFakeTimers();
     const release = holdFonts();
     renderWithProviders(<HomePage />);
@@ -79,7 +93,7 @@ describe('Intro loading lifecycle', () => {
 
     await act(async () => { release(); });
     expect(document.getElementById('home')).toHaveAttribute('data-phase', 'revealing');
-    // The cursor types the description after the name lands, then finishes.
+    // The cursor types the location after the name lands, then finishes.
     await act(() => vi.advanceTimersByTimeAsync(1000));
     expect(document.getElementById('home')).toHaveAttribute('data-phase', 'revealing');
     await act(() => vi.advanceTimersByTimeAsync(2500));

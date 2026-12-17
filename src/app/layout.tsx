@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bowlby_One, DM_Sans } from 'next/font/google';
+import { Bowlby_One, DM_Sans, Geist } from 'next/font/google';
 
 import SiteShell from '@/components/layout/SiteShell';
 import ThemeProvider from '@/components/theme/ThemeProvider';
@@ -15,6 +15,12 @@ import './globals.css';
 const dmSans = DM_Sans({
   subsets: ['latin'],
   variable: '--font-dm-sans',
+  display: 'swap',
+});
+
+const journeyFont = Geist({
+  subsets: ['latin'],
+  variable: '--font-journey',
   display: 'swap',
 });
 
@@ -48,7 +54,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#E8EBF0',
+  themeColor: '#F5F3EE',
 };
 
 /**
@@ -70,7 +76,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${bowlby.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${dmSans.variable} ${bowlby.variable} ${journeyFont.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: RESET_SCROLL_ON_REFRESH }} />
       </head>
