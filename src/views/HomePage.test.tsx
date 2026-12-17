@@ -40,6 +40,28 @@ describe('Homepage intro', () => {
     expect(screen.getByRole('link', { name: 'tang.darren@gmail.com' })).toHaveAttribute('href', 'mailto:tang.darren@gmail.com');
     expect(screen.queryByRole('button', { name: /back to top/i })).not.toBeInTheDocument();
   });
+
+  it('hides the More button after scrolling down and shows it again at the top of the hero', () => {
+    renderWithProviders(<HomePage />);
+    const more = screen.getByRole('link', { name: 'Scroll to education and work' });
+    expect(more).not.toHaveAttribute('data-hidden');
+
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { value: 40, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(more).toHaveAttribute('data-hidden', 'true');
+    expect(more).toHaveAttribute('aria-hidden', 'true');
+    expect(more).toHaveAttribute('tabindex', '-1');
+
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(more).not.toHaveAttribute('data-hidden');
+    expect(more).not.toHaveAttribute('aria-hidden');
+    expect(more).not.toHaveAttribute('tabindex');
+  });
 });
 
 

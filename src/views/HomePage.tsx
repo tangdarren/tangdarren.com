@@ -54,8 +54,16 @@ function NameWord({
 export default function HomePage() {
   const [phase, setPhase] = useState<IntroPhase>('loading');
   const [typed, setTyped] = useState(0);
+  const [atTop, setAtTop] = useState(true);
   const words = useRef<(HTMLSpanElement | null)[]>([null, null]);
   const startingRects = useRef<DOMRect[]>([]);
+
+  useEffect(() => {
+    const syncTop = () => setAtTop(window.scrollY <= 4);
+    syncTop();
+    window.addEventListener('scroll', syncTop, { passive: true });
+    return () => window.removeEventListener('scroll', syncTop);
+  }, []);
 
   // Move the actual heading words from their loading positions into the hero.
   // Per-word transforms let the phone layout wrap without a text swap.
@@ -241,7 +249,14 @@ export default function HomePage() {
           decoding="async"
         />
       </figure>
-      <a href="#experience" className={styles.scrollHint} aria-label="Scroll to education and work">
+      <a
+        href="#experience"
+        className={styles.scrollHint}
+        data-hidden={!atTop || undefined}
+        aria-hidden={!atTop || undefined}
+        tabIndex={atTop ? undefined : -1}
+        aria-label="Scroll to education and work"
+      >
         <span>More</span>
         <svg viewBox="0 0 16 24" width="11" height="16" aria-hidden="true">
           <path d="M8 2v19M2 15l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

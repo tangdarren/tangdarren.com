@@ -261,13 +261,19 @@
   letter-spacing: 0.02em;
   text-decoration: none;
   opacity: 1;
-  transition: opacity 200ms ease, color 200ms ease;
+  transition: opacity 200ms ease, transform 200ms ease, color 200ms ease;
 }
 
 .scrollHint:hover,
 .scrollHint:focus-visible {
   color: var(--hero-cursor);
   opacity: 1;
+}
+
+.scrollHint[data-hidden='true'] {
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  pointer-events: none;
 }
 
 .scrollHint:focus-visible {
@@ -440,6 +446,10 @@
 
   .hero[data-phase='revealing'] .scrollHint {
     animation: hint-in 240ms ease-out var(--hero-move-duration) backwards;
+  }
+
+  .hero[data-phase='revealing'] .scrollHint[data-hidden='true'] {
+    animation: none;
   }
 
   .hero[data-phase='revealing'] .portrait {

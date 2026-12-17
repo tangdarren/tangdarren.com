@@ -330,7 +330,32 @@ export default function Grainient({
     bleedTop,
   });
 
-  configRef.current = {
+  useEffect(() => {
+    configRef.current = {
+      colors,
+      type,
+      angle,
+      bands,
+      softness,
+      flow,
+      scale,
+      speed,
+      loopDuration,
+      silk,
+      grainAmount,
+      grainSize,
+      grainAnimated,
+      contrast,
+      saturation,
+      variation,
+      interactive,
+      stir,
+      clickSwirl,
+      lightMode,
+      dpr,
+      bleedTop,
+    };
+  }, [
     colors,
     type,
     angle,
@@ -353,7 +378,7 @@ export default function Grainient({
     lightMode,
     dpr,
     bleedTop,
-  };
+  ]);
 
   useEffect(() => {
     const container = containerRef.current;
