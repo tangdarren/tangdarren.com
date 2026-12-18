@@ -117,9 +117,15 @@
   overflow: hidden;
   opacity: 1;
   pointer-events: none;
-  /* Keep the colors fully visible until the final 15% of the hero. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent);
-  mask-image: linear-gradient(to bottom, #000 90%, transparent);
+}
+
+/* Fade the bottom 10% into the cream timeline without masking the WebGL canvas. */
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 90%, var(--hero-exit));
+  pointer-events: none;
 }
 
 .hero::before {
@@ -301,12 +307,6 @@
 
 .letter {
   display: inline-block;
-}
-
-/* Past the backdrop's reach (or where it can't show), overscroll stays the ground. */
-:global(html):has(.hero),
-:global(body):has(.hero) {
-  background: var(--surface-cream);
 }
 
 /* Darren carries the sandstone marker. Tang stays plain. The photo offset uses the same ink. */

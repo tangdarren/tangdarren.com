@@ -110,6 +110,7 @@ function JourneyRail({
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLOListElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
   const previousRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
@@ -139,6 +140,9 @@ function JourneyRail({
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let previousProgress = -1;
     let previousHidden: boolean | null = null;
+    let previousPrevDisabled: boolean | null = null;
+    let previousNextDisabled: boolean | null = null;
+    const progress = progressRef.current;
     const update = () => {
       frame = 0;
       const scrolled = -section.getBoundingClientRect().top;
@@ -155,9 +159,17 @@ function JourneyRail({
       if (p === previousProgress) return;
       previousProgress = p;
       track.style.transform = `translate3d(${-horizontal * p}px, 0, 0)`;
-      pin.style.setProperty('--journey-progress', String(p));
-      if (previousRef.current) previousRef.current.disabled = p <= 0.001;
-      if (nextRef.current) nextRef.current.disabled = p >= 0.999 || !travel;
+      if (progress) progress.style.transform = `scaleX(${p})`;
+      const prevDisabled = p <= 0.001;
+      if (prevDisabled !== previousPrevDisabled) {
+        previousPrevDisabled = prevDisabled;
+        if (previousRef.current) previousRef.current.disabled = prevDisabled;
+      }
+      const nextDisabled = p >= 0.999 || !travel;
+      if (nextDisabled !== previousNextDisabled) {
+        previousNextDisabled = nextDisabled;
+        if (nextRef.current) nextRef.current.disabled = nextDisabled;
+      }
     };
     const measure = () => {
       // Measure only when dimensions change; scrolling updates transforms only.
@@ -171,12 +183,20 @@ function JourneyRail({
       previousProgress = -1;
       update();
     };
+    let sectionVisible = true;
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (sectionVisible && !frame) frame = requestAnimationFrame(update);
     };
     const observer = new ResizeObserver(measure);
     observer.observe(pin);
     observer.observe(track);
+    const visibilityObserver = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => {
+          sectionVisible = entry.isIntersecting;
+          if (!frame) frame = requestAnimationFrame(update);
+        }, { rootMargin: '200px 0px' })
+      : null;
+    visibilityObserver?.observe(section);
     section.dataset.railReady = 'true';
     measure();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -185,6 +205,7 @@ function JourneyRail({
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      visibilityObserver?.disconnect();
       delete section.dataset.railReady;
       delete section.dataset.progressHidden;
       window.removeEventListener('scroll', onScroll);
@@ -234,7 +255,7 @@ function JourneyRail({
           >
             <li className={`${styles.stop} ${styles.journeyIntro}`} aria-label="Introduction">
               <figure className={styles.introPortrait}>
-                <img src="/timeline/darren-portrait.png" alt="Darren Tang in a suit in front of a stone building" width={1248} height={1248} loading="lazy" decoding="async" />
+                <img src="/timeline/darren-portrait.jpg" alt="Darren Tang in a suit in front of a stone building" width={900} height={900} loading="lazy" decoding="async" />
                 <figcaption>Darren Tang <span>A lifelong learner</span></figcaption>
               </figure>
             </li>
@@ -267,7 +288,7 @@ function JourneyRail({
             ))}
           </ol>
         </div>
-        <div className={styles.journeyProgress} aria-hidden="true"><span /></div>
+        <div className={styles.journeyProgress} aria-hidden="true"><span ref={progressRef} /></div>
       </div>
     </section>
   );

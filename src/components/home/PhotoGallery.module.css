@@ -20,7 +20,7 @@
     radial-gradient(circle at 1px 1px, rgb(72 97 85 / 0.13) 1px, transparent 0),
     radial-gradient(ellipse 65% 32rem at 92% 8%, rgb(154 224 190 / 0.34), transparent 72%),
     radial-gradient(ellipse 55% 28rem at 8% 85%, rgb(250 198 134 / 0.28), transparent 72%);
-  background-size: 180px 180px, 28px 28px, 100% 100%, 100% 100%;
+  background-size: 128px 128px, 28px 28px, 100% 100%, 100% 100%;
   background-repeat: repeat, repeat, no-repeat, no-repeat;
   color: var(--ink);
   color-scheme: light;

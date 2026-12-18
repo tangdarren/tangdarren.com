@@ -213,11 +213,12 @@ void main() {
   float field = evalField(uv, ratio, uPhase);
   vec3 col = samplePalette(field, uSoftness);
 
-  // Satin silk shading along the flowing wave folds.
+  // Satin silk shading along the flowing wave folds using screen-space
+  // derivatives instead of re-evaluating the domain-warped FBM twice per pixel.
   if (uSilk > 0.001) {
     float eps = 0.008;
-    float fx = evalField(uv + vec2(eps, 0.0), ratio, uPhase) - field;
-    float fy = evalField(uv + vec2(0.0, eps), ratio, uPhase) - field;
+    float fx = dFdx(field) * (eps * iResolution.x);
+    float fy = dFdy(field) * (eps * iResolution.y);
     vec3 normal = normalize(vec3(-fx * 18.0, -fy * 18.0, 1.0));
     vec3 lightDir = normalize(vec3(-0.35, 0.55, 0.75));
     float sheen = clamp(dot(normal, lightDir), 0.0, 1.0);
@@ -387,11 +388,14 @@ export default function Grainient({
     const initial = configRef.current;
     let renderer: Renderer;
     try {
-      const targetDpr = initial.dpr ?? Math.min(window.devicePixelRatio || 1, 1.5);
+      const targetDpr = initial.dpr ?? Math.min(window.devicePixelRatio || 1, 1);
       renderer = new Renderer({
         webgl: 2,
-        alpha: true,
+        alpha: false,
         antialias: false,
+        depth: false,
+        stencil: false,
+        autoClear: false,
         dpr: targetDpr,
       });
     } catch {
@@ -451,8 +455,8 @@ export default function Grainient({
     const setSize = () => {
       const cfg = configRef.current;
       const { width, height } = container.getBoundingClientRect();
-      const maxDpr = cfg.dpr ?? Math.min(window.devicePixelRatio || 1, 1.5);
-      renderer.dpr = Math.min(maxDpr, 1920 / Math.max(1, width));
+      const maxDpr = cfg.dpr ?? Math.min(window.devicePixelRatio || 1, 1);
+      renderer.dpr = Math.min(maxDpr, 960 / Math.max(1, width));
       renderer.setSize(Math.max(1, Math.floor(width)), Math.max(1, Math.floor(height)));
       const res = program.uniforms.iResolution.value as Float32Array;
       res[0] = gl.drawingBufferWidth;
@@ -487,7 +491,7 @@ export default function Grainient({
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!configRef.current.interactive || motion.matches) return;
+      if (!visible || !configRef.current.interactive || motion.matches) return;
       const uv = toLocalUv(event.clientX, event.clientY);
       if (!uv) return;
       if (!hasPointer) {
@@ -500,7 +504,7 @@ export default function Grainient({
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!configRef.current.interactive || !configRef.current.clickSwirl || motion.matches) return;
+      if (!visible || !configRef.current.interactive || !configRef.current.clickSwirl || motion.matches) return;
       const uv = toLocalUv(event.clientX, event.clientY);
       if (!uv) return;
       const sp = program.uniforms.uSwirlPos.value as Float32Array;
@@ -515,8 +519,13 @@ export default function Grainient({
     let elapsed = 0;
     let grainTick = 0;
     let grainClock = 0;
+    const FRAME_INTERVAL_MS = 1000 / 30;
 
     const loop = (now: number) => {
+      if (previousNow && now - previousNow < FRAME_INTERVAL_MS - 1) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       if (!previousNow) previousNow = now;
       const dt = Math.min(0.05, (now - previousNow) / 1000);
       previousNow = now;

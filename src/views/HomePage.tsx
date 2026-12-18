@@ -59,8 +59,15 @@ export default function HomePage() {
   const startingRects = useRef<DOMRect[]>([]);
 
   useEffect(() => {
-    const syncTop = () => setAtTop(window.scrollY <= 4);
-    syncTop();
+    let lastAtTop = window.scrollY <= 4;
+    setAtTop(lastAtTop);
+    const syncTop = () => {
+      const next = window.scrollY <= 4;
+      if (next !== lastAtTop) {
+        lastAtTop = next;
+        setAtTop(next);
+      }
+    };
     window.addEventListener('scroll', syncTop, { passive: true });
     return () => window.removeEventListener('scroll', syncTop);
   }, []);
@@ -243,8 +250,8 @@ export default function HomePage() {
         <img
           src="/hero/darren-colonnade.jpg"
           alt="Darren Tang standing in a stone colonnade"
-          width={2185}
-          height={2300}
+          width={1330}
+          height={1400}
           fetchPriority="high"
           decoding="async"
         />

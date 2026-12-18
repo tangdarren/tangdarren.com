@@ -98,6 +98,7 @@
   height: 100svh;
   padding: clamp(2.5rem, 6vh, 4.25rem) 0 clamp(3rem, 7vh, 5rem);
   overflow: hidden;
+  contain: layout style paint;
   background-color: var(--ground);
   background-image:
     var(--surface-grain),
@@ -106,7 +107,7 @@
     linear-gradient(169deg, transparent 36%, rgb(255 251 242 / 0.55) 50%, transparent 64%),
     radial-gradient(ellipse 52% 46% at 10% 34%, rgb(252 204 142 / 0.34), transparent 72%),
     radial-gradient(ellipse 64% 50% at 92% 62%, rgb(154 224 190 / 0.34), transparent 72%);
-  background-size: 180px 180px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-size: 128px 128px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
   background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
@@ -248,6 +249,7 @@
   position: relative;
   z-index: 1;
   isolation: isolate;
+  contain: layout style paint;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -464,8 +466,9 @@
   display: block;
   height: 100%;
   background: var(--journey-line);
-  transform: scaleX(var(--journey-progress, 0));
+  transform: scaleX(0);
   transform-origin: left;
+  will-change: transform;
 }
 
 .journeyButtons button {
@@ -510,6 +513,7 @@
 
 .skills {
   padding: clamp(4.5rem, 8vw, 7rem) var(--gutter) clamp(4rem, 7vw, 6rem);
+  contain: layout style;
   background-color: var(--ground);
   background-image:
     var(--surface-grain),
@@ -517,7 +521,7 @@
     linear-gradient(to bottom, var(--ground), transparent 14%, transparent 86%, var(--ground)),
     radial-gradient(ellipse 62% 58% at 8% 42%, rgb(154 224 190 / 0.32), transparent 72%),
     radial-gradient(ellipse 52% 54% at 94% 64%, rgb(250 198 134 / 0.3), transparent 72%);
-  background-size: 180px 180px, 28px 28px, 100% 100%, 100% 100%, 100% 100%;
+  background-size: 128px 128px, 28px 28px, 100% 100%, 100% 100%, 100% 100%;
   background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
 }
 
@@ -595,6 +599,7 @@
 
 .projects {
   padding: clamp(4.5rem, 8vw, 7rem) var(--gutter) var(--section-gap);
+  contain: layout style;
   background-color: var(--ground);
   background-image:
     var(--surface-grain),
@@ -603,7 +608,7 @@
     linear-gradient(169deg, transparent 32%, rgb(255 251 242 / 0.45) 48%, transparent 64%),
     radial-gradient(ellipse 66% 58% at 88% 44%, rgb(154 224 190 / 0.42), transparent 72%),
     radial-gradient(ellipse 54% 50% at 10% 78%, rgb(249 181 96 / 0.3), transparent 72%);
-  background-size: 180px 180px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-size: 128px 128px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
   background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
@@ -722,6 +727,7 @@
 
 .close {
   padding: var(--section-gap) var(--gutter) clamp(2.5rem, 4vw, 3.5rem);
+  contain: layout style;
   background-color: var(--ground);
   background-image:
     var(--surface-grain),
@@ -730,7 +736,7 @@
     radial-gradient(ellipse 68% 64% at 10% 96%, rgb(154 224 190 / 0.52), rgb(213 233 217 / 0.24) 48%, transparent 74%),
     radial-gradient(ellipse 62% 58% at 90% 84%, rgb(249 181 96 / 0.42), rgb(243 127 64 / 0.16) 44%, transparent 74%),
     radial-gradient(ellipse 50% 42% at 50% 42%, rgb(252 238 214 / 0.45), transparent 72%);
-  background-size: 180px 180px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-size: 128px 128px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
   background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
