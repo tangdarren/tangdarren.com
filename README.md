@@ -10,7 +10,7 @@ My personal website. It's one long page: my name, where I've studied and worked,
 
 - **Intro.** My name types itself out onto a cut-frame card beside a portrait, over an interactive apricot-and-mint WebGL gradient.
 - **My Journey.** A sticky horizontal timeline combining education and work, with a photo for each stop and a gallery of extra photos.
-- **Skills.** Languages, full-stack and DevOps tools, and AI/data skills.
+- **Toolkit.** Languages, full-stack and DevOps tools, AI/data skills, and certifications.
 - **Projects.** Everything I've built, each linking to its code.
 - **Contact.** Email, GitHub, LinkedIn, and my résumé.
 
@@ -42,6 +42,6 @@ This site has been through a lot of versions. Here they are, oldest first.
 
 ![v6](docs/images/homepage-v6.jpg)
 
-**v7: Today.** A warm light-mode redesign built around cream paper surfaces, an interactive apricot-and-mint grain gradient, bold display type, and a framed portrait right in the hero. Education and work now share one horizontal photo journal with a **More photos** gallery, followed by a dedicated Skills section, softened project rows, and a warm-accented contact footer.
+**v7: Today.** A warm light-mode redesign built around cream paper surfaces, an interactive apricot-and-mint grain gradient, bold display type, and a framed portrait right in the hero. Education and work now share one horizontal photo journal with a **More photos** gallery, followed by a Toolkit section for skills and certifications, softened project rows, and a warm-accented contact footer.
 
 ![v7](docs/images/homepage-v7.jpg)

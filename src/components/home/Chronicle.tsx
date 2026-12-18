@@ -11,7 +11,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { EDUCATION, EXPERIENCE } from '@/data/experience';
 import { HOMEPAGE_PROJECTS } from '@/data/homepage';
 import { RESUME_PDF_PATH, SOCIAL_LINKS } from '@/data/socials';
-import { SKILL_GROUPS } from '@/data/skills';
+import { SKILL_GROUPS, skillLabel } from '@/data/skills';
 
 import PhotoGallery, { type PhotoGalleryHandle } from './PhotoGallery';
 import styles from './Chronicle.module.css';
@@ -324,14 +324,27 @@ export default function Chronicle() {
             <span className={styles.chapterIndex}>02</span>
             <span className={styles.chapterLine} />
           </div>
-          <h2 id="skills-title" className={styles.heading}>Skills</h2>
+          <h2 id="skills-title" className={styles.heading}>Toolkit</h2>
         </div>
         <div className={styles.skillGroups}>
           {SKILL_GROUPS.map((group) => (
             <div key={group.label} className={styles.skillRow} data-rise>
               <h3 className={styles.skillCategory}>{group.label}</h3>
               <ul className={styles.skillList} aria-label={group.label}>
-                {group.items.map((skill) => <li key={skill}>{skill}</li>)}
+                {group.items.map((skill) => {
+                  const label = skillLabel(skill);
+                  return (
+                    <li key={label}>
+                      {typeof skill === 'string' ? (
+                        label
+                      ) : (
+                        <a href={skill.href} target="_blank" rel="noopener noreferrer">
+                          {label}
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}
