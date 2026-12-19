@@ -37,7 +37,7 @@ export const SKILL_GROUPS = [
       },
       {
         name: 'Building with the Claude API',
-        href: 'https://academy.claude.com/verify/b1651754552bc3efa11f3a13031d75db',
+        href: 'https://academy.claude.com/verify/2ed520d5e4e5019e64a6bde052a0028d',
       },
     ] as const satisfies readonly SkillItem[],
   },
