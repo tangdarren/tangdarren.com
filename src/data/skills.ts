@@ -28,12 +28,8 @@ export const SKILL_GROUPS = [
     label: 'Certifications',
     items: [
       {
-        name: 'Claude Code in Action',
-        href: 'https://academy.claude.com/verify/75d0b09a2f2df10484bf73be8a354b83',
-      },
-      {
         name: 'Model Context Protocol: Advanced topics',
-        href: 'https://academy.claude.com/verify/6fb344f2d89129b062edf2e450c8058c',
+        href: 'https://academy.claude.com/verify/2ed520d5e4e5019e64a6bde052a0028d',
       },
       {
         name: 'Building with the Claude API',
